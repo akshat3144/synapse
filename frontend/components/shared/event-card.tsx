@@ -4,8 +4,9 @@ import { EventTypeBadge } from "./event-type-badge";
 import { SentimentBadge } from "./sentiment-badge";
 import { SourceBadge } from "./source-badge";
 import type { Event } from "@/lib/types";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 interface EventCardProps {
   event: Event;
@@ -18,12 +19,19 @@ export function EventCard({
   index = 0,
   compact = false,
 }: EventCardProps) {
+  const router = useRouter();
+
+  const handleClick = () => {
+    router.push(`/events/${event.id}`);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.03, duration: 0.2 }}
       className="glass-card p-4 hover:glow-cyan transition-all group cursor-pointer"
+      onClick={handleClick}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex-1 min-w-0">
@@ -38,7 +46,7 @@ export function EventCard({
           </div>
 
           {/* Title */}
-          <h3 className="text-sm font-medium text-foreground leading-snug mb-1">
+          <h3 className="text-sm font-medium text-foreground leading-snug mb-1 group-hover:text-accent transition-colors">
             {compact ? truncate(event.title, 80) : event.title}
           </h3>
 
@@ -70,18 +78,29 @@ export function EventCard({
           </div>
         </div>
 
-        {/* External link */}
-        {event.url && (
-          <a
-            href={event.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="p-1.5 rounded-lg hover:bg-surface-hover text-muted hover:text-accent transition-colors opacity-0 group-hover:opacity-100"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        )}
+        {/* Action icons */}
+        <div className="flex flex-col items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          {/* External link (only for non-FDA sources with real web URLs) */}
+          {event.url &&
+            event.source !== "fda" &&
+            (event.url.startsWith("http://") ||
+              event.url.startsWith("https://")) && (
+              <a
+                href={event.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-1.5 rounded-lg hover:bg-surface-hover text-muted hover:text-accent transition-colors"
+                onClick={(e) => e.stopPropagation()}
+                title="Open source"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+          {/* Detail page arrow */}
+          <div className="p-1.5 text-muted group-hover:text-accent transition-colors">
+            <ChevronRight className="w-3.5 h-3.5" />
+          </div>
+        </div>
       </div>
     </motion.div>
   );
