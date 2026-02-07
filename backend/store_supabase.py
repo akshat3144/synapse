@@ -264,6 +264,15 @@ class DataStore:
         rows = self._q("events").select("id").ilike("title", title).limit(1).execute().data
         return len(rows) > 0
 
+    def event_url_exists(self, url: str) -> bool:
+        """Check if an event with this exact URL already exists."""
+        if not url:
+            return False
+        if not self.sb:
+            return any(e.url == url for e in self._fallback.events)
+        rows = self._q("events").select("id").eq("url", url).limit(1).execute().data
+        return len(rows) > 0
+
     def get_events(self, event_type=None, source=None, sentiment=None, limit=20, offset=0):
         if not self.sb:
             return self._fallback.get_events(event_type, source, sentiment, limit, offset)
@@ -418,11 +427,23 @@ class DataStore:
             )
             trend.append(ct.count or 0)
 
+        # Unique entities across all events
+        all_events_data = (
+            self._q("events")
+            .select("entities")
+            .execute()
+        )
+        entity_names = set()
+        for row in (all_events_data.data or []):
+            for ent in (row.get("entities") or []):
+                if isinstance(ent, dict) and ent.get("name"):
+                    entity_names.add(ent["name"])
+
         return {
             "events_today": today_events.count or 0,
             "active_alerts": active_alerts.count or 0,
             "sources_monitored": active_sources.count or 0,
-            "avg_response_time": "< 60s",
+            "entity_coverage": len(entity_names),
             "events_trend": trend,
         }
 
@@ -654,11 +675,15 @@ class _InMemoryFallback:
             d = today - timedelta(days=i)
             count = len([e for e in self.events if e.created_at.date() == d])
             trend.append(count)
+        entity_names = set()
+        for e in self.events:
+            for ent in e.entities:
+                entity_names.add(ent.name)
         return {
             "events_today": len(today_events),
             "active_alerts": len(active_alerts),
             "sources_monitored": len(active_sources),
-            "avg_response_time": "< 60s",
+            "entity_coverage": len(entity_names),
             "events_trend": trend,
         }
 
