@@ -18,6 +18,8 @@ import {
   Crosshair,
   BarChart3,
   Swords,
+  ChevronDown,
+  ChevronUp,
 } from "lucide-react";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -31,6 +33,10 @@ export default function BriefsPage() {
   const [generating, setGenerating] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
+  const [clustersExpanded, setClustersExpanded] = useState(false);
+  const [showAllClusters, setShowAllClusters] = useState(false);
+
+  const INITIAL_CLUSTER_COUNT = 4;
 
   // Clusters get new random IDs on every API call, so we can't match by
   // cluster_id. Instead, filter briefs whose source_event_ids overlap with
@@ -141,50 +147,99 @@ export default function BriefsPage() {
       {/* Signal Clusters Banner */}
       {clusters && clusters.length > 0 && (
         <div className="glass-card p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Target className="w-4 h-4 text-purple-400" />
-            <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
-              Active Signal Clusters
-            </span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono">
-              {clusters.length}
-            </span>
-          </div>
-          <div className="flex gap-2 flex-wrap">
-            {clusters.map((cluster) => (
-              <button
-                key={cluster.id}
-                onClick={() =>
-                  setSelectedClusterId((prev) =>
-                    prev === cluster.id ? null : cluster.id,
-                  )
-                }
-                className={cn(
-                  "px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer",
-                  selectedClusterId === cluster.id
-                    ? "ring-2 ring-accent border-accent/50 bg-accent/15 text-accent"
-                    : cluster.severity === "critical"
-                      ? "border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
-                      : cluster.severity === "high"
-                        ? "border-orange-500/30 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"
-                        : "border-border bg-surface text-muted hover:bg-surface-hover",
-                )}
-              >
-                <span className="font-medium">{cluster.theme}</span>
-                <span className="ml-2 font-mono text-[10px] opacity-70">
-                  {cluster.signal_count} signals
-                </span>
-              </button>
-            ))}
-            {selectedClusterId && (
-              <button
-                onClick={() => setSelectedClusterId(null)}
-                className="px-3 py-1.5 rounded-lg text-xs border border-border bg-surface text-muted hover:bg-surface-hover transition-colors cursor-pointer"
-              >
-                Clear filter
-              </button>
+          <button
+            onClick={() => setClustersExpanded((prev) => !prev)}
+            className="flex items-center justify-between w-full cursor-pointer group"
+          >
+            <div className="flex items-center gap-2">
+              <Target className="w-4 h-4 text-purple-400" />
+              <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+                Active Signal Clusters
+              </span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-mono">
+                {clusters.length}
+              </span>
+            </div>
+            {clustersExpanded ? (
+              <ChevronUp className="w-4 h-4 text-muted group-hover:text-foreground transition-colors" />
+            ) : (
+              <ChevronDown className="w-4 h-4 text-muted group-hover:text-foreground transition-colors" />
             )}
-          </div>
+          </button>
+
+          {clustersExpanded && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              transition={{ duration: 0.2 }}
+              className="mt-3"
+            >
+              <div className="flex gap-2 flex-wrap">
+                {clusters
+                  .slice(
+                    0,
+                    showAllClusters
+                      ? undefined
+                      : INITIAL_CLUSTER_COUNT,
+                  )
+                  .map((cluster) => (
+                    <button
+                      key={cluster.id}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedClusterId((prev) =>
+                          prev === cluster.id ? null : cluster.id,
+                        );
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 rounded-lg text-xs border transition-colors cursor-pointer",
+                        selectedClusterId === cluster.id
+                          ? "ring-2 ring-accent border-accent/50 bg-accent/15 text-accent"
+                          : cluster.severity === "critical"
+                            ? "border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20"
+                            : cluster.severity === "high"
+                              ? "border-orange-500/30 bg-orange-500/10 text-orange-400 hover:bg-orange-500/20"
+                              : "border-border bg-surface text-muted hover:bg-surface-hover",
+                      )}
+                    >
+                      <span className="font-medium">{cluster.theme}</span>
+                      <span className="ml-2 font-mono text-[10px] opacity-70">
+                        {cluster.signal_count} signals
+                      </span>
+                    </button>
+                  ))}
+                {selectedClusterId && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedClusterId(null);
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-xs border border-border bg-surface text-muted hover:bg-surface-hover transition-colors cursor-pointer"
+                  >
+                    Clear filter
+                  </button>
+                )}
+              </div>
+              {clusters.length > INITIAL_CLUSTER_COUNT && (
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowAllClusters((prev) => !prev);
+                  }}
+                  className="mt-2 text-[11px] text-purple-400 hover:text-purple-300 transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  {showAllClusters
+                    ? "Show less"
+                    : `Show ${clusters.length - INITIAL_CLUSTER_COUNT} more`}
+                  {showAllClusters ? (
+                    <ChevronUp className="w-3 h-3" />
+                  ) : (
+                    <ChevronDown className="w-3 h-3" />
+                  )}
+                </button>
+              )}
+            </motion.div>
+          )}
         </div>
       )}
 
