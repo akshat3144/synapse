@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Query
 from typing import Optional, List
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from collections import Counter
 
 from models import EventType, SourceType, Sentiment, EntityType
@@ -69,7 +69,7 @@ async def search_events(
 async def get_trends(range: str = Query("7d")):
     # Parse range
     days = {"24h": 1, "7d": 7, "30d": 30, "90d": 90}.get(range, 7)
-    cutoff = datetime.utcnow() - timedelta(days=days)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     filtered = [e for e in store.events if e.created_at >= cutoff]
 
     # Event volume by day

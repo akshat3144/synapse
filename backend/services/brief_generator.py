@@ -2,7 +2,7 @@
 
 import logging
 import json
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List, Optional
 from collections import Counter, defaultdict
 
@@ -36,7 +36,7 @@ def detect_signal_clusters(hours: int = 24, min_signals: int = 2) -> List[Signal
     This is the 'listening' part of the agentic system —
     it groups related events by entity overlap and theme.
     """
-    cutoff = datetime.utcnow() - timedelta(hours=hours)
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=hours)
     recent = [e for e in store.events if e.created_at >= cutoff]
 
     if len(recent) < min_signals:
@@ -308,7 +308,7 @@ async def agentic_scan():
         already_briefed = any(
             frozenset(b.entity_names) == cluster_key
             for b in store.briefs
-            if b.created_at > datetime.utcnow() - timedelta(hours=12)
+            if b.created_at > datetime.now(timezone.utc) - timedelta(hours=12)
         )
         if already_briefed:
             logger.info(f"Skipping already-briefed cluster: {cluster.theme}")

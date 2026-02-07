@@ -2,7 +2,7 @@
 
 import httpx
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from config import settings
@@ -130,10 +130,10 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
                 sentiment = _detect_sentiment(title, description)
                 entities = _extract_entities(title, description)
 
-                created_at = datetime.utcnow()
+                created_at = datetime.now(timezone.utc)
                 if published:
                     try:
-                        created_at = datetime.fromisoformat(published.replace("Z", "+00:00")).replace(tzinfo=None)
+                        created_at = datetime.fromisoformat(published.replace("Z", "+00:00"))
                     except:
                         pass
 
@@ -171,7 +171,7 @@ async def poll_news():
 
     store.update_source(
         SourceType.NEWS,
-        last_fetch=datetime.utcnow(),
+        last_fetch=datetime.now(timezone.utc),
         events_fetched=store.sources[1].events_fetched + new_count,
         status="connected" if settings.news_api_key else "no api key"
     )

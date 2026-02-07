@@ -2,7 +2,7 @@
 
 import httpx
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List
 
 from models import Event, EventType, SourceType, Sentiment, Entity, EntityType
@@ -95,7 +95,7 @@ async def poll_clinical_trials():
 
     store.update_source(
         SourceType.CLINICAL_TRIALS,
-        last_fetch=datetime.utcnow(),
+        last_fetch=datetime.now(timezone.utc),
         events_fetched=store.sources[2].events_fetched + new_count,
         status="connected"
     )

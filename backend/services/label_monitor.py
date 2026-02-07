@@ -2,7 +2,7 @@
 
 import httpx
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from models import Event, EventType, SourceType, Sentiment, Entity, EntityType
@@ -138,7 +138,7 @@ async def poll_labels():
     # Update FDA source counter (shared with fda_monitor)
     store.update_source(
         SourceType.FDA,
-        last_fetch=datetime.utcnow(),
+        last_fetch=datetime.now(timezone.utc),
         events_fetched=store.sources[0].events_fetched + new_count,
         status="connected"
     )

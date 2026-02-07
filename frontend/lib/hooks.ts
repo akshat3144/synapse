@@ -13,8 +13,12 @@ import type {
 } from "@/lib/types";
 import * as api from "@/lib/api";
 
-// Generic data fetcher
-export function useApiData<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
+// Generic data fetcher with optional polling interval (ms)
+export function useApiData<T>(
+  fetcher: () => Promise<T>,
+  deps: unknown[] = [],
+  pollInterval?: number,
+) {
   const [data, setData] = useState<T | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -36,6 +40,15 @@ export function useApiData<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
   useEffect(() => {
     refetch();
   }, [refetch]);
+
+  // Auto-refresh polling
+  useEffect(() => {
+    if (!pollInterval) return;
+    const id = setInterval(() => {
+      refetch();
+    }, pollInterval);
+    return () => clearInterval(id);
+  }, [refetch, pollInterval]);
 
   return { data, loading, error, refetch, setData };
 }
@@ -68,14 +81,14 @@ export function useLiveEvents(initialLimit = 50) {
   return { events: events || [], loading, error, refetch };
 }
 
-// Stats
+// Stats — auto-refresh every 30s
 export function useStats() {
-  return useApiData<Stats>(() => api.getStats());
+  return useApiData<Stats>(() => api.getStats(), [], 30_000);
 }
 
-// Alerts
+// Alerts — auto-refresh every 30s
 export function useAlerts() {
-  const result = useApiData<Alert[]>(() => api.getAlerts());
+  const result = useApiData<Alert[]>(() => api.getAlerts(), [], 30_000);
   const dismiss = useCallback(
     async (id: string) => {
       await api.dismissAlert(id);
@@ -86,19 +99,23 @@ export function useAlerts() {
   return { ...result, dismiss };
 }
 
-// Entities
+// Entities — auto-refresh every 30s
 export function useEntities(type?: string) {
-  return useApiData<TrackedEntity[]>(() => api.getEntities(type), [type]);
+  return useApiData<TrackedEntity[]>(
+    () => api.getEntities(type),
+    [type],
+    30_000,
+  );
 }
 
-// Trends
+// Trends — auto-refresh every 60s
 export function useTrends(range = "7d") {
-  return useApiData<TrendData>(() => api.getTrends(range), [range]);
+  return useApiData<TrendData>(() => api.getTrends(range), [range], 60_000);
 }
 
-// Sources
+// Sources — auto-refresh every 30s
 export function useSourceStatus() {
-  return useApiData<SourceStatus[]>(() => api.getSourceStatus());
+  return useApiData<SourceStatus[]>(() => api.getSourceStatus(), [], 30_000);
 }
 
 // Search
@@ -145,12 +162,12 @@ export function useConnectionStatus() {
   return connected;
 }
 
-// Briefs
+// Briefs — auto-refresh every 30s
 export function useBriefs() {
-  return useApiData<MarketingBrief[]>(() => api.getBriefs());
+  return useApiData<MarketingBrief[]>(() => api.getBriefs(), [], 30_000);
 }
 
-// Clusters
+// Clusters — auto-refresh every 60s
 export function useClusters() {
-  return useApiData<SignalCluster[]>(() => api.getClusters());
+  return useApiData<SignalCluster[]>(() => api.getClusters(), [], 60_000);
 }

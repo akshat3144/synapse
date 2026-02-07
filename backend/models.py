@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import Enum
 import uuid
 
@@ -57,7 +57,7 @@ class TrackedEntity(BaseModel):
     event_count: int = 0
     sentiment: Sentiment = Sentiment.NEUTRAL
     last_mentioned: Optional[datetime] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # --- Event ---
@@ -73,7 +73,7 @@ class Event(BaseModel):
     relevance_score: float = 0.5
     url: str = ""
     raw_data: Optional[dict] = None
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # --- Alert ---
@@ -84,7 +84,7 @@ class Alert(BaseModel):
     severity: AlertSeverity = AlertSeverity.MEDIUM
     event_id: Optional[str] = None
     dismissed: bool = False
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 class AlertRule(BaseModel):
@@ -95,7 +95,7 @@ class AlertRule(BaseModel):
     notify_email: bool = False
     notify_inapp: bool = True
     active: bool = True
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # --- Stats ---
@@ -162,7 +162,7 @@ class SignalCluster(BaseModel):
     entity_names: List[str] = []
     signal_count: int = 0
     severity: AlertSeverity = AlertSeverity.MEDIUM
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 
 # --- Marketing Brief ---
@@ -198,4 +198,4 @@ class MarketingBrief(BaseModel):
     time_horizon: str = "immediate"  # immediate, short-term, long-term
     confidence_score: float = 0.0
 
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
