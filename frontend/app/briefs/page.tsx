@@ -1,32 +1,33 @@
 "use client";
 import { useBriefs, useClusters } from "@/lib/hooks";
 import { useState, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { LoadingSkeleton } from "@/components/shared/loading";
 import { EmptyState } from "@/components/shared/empty-state";
 import {
   FileText,
   Sparkles,
-  ChevronDown,
-  ChevronUp,
   Clock,
   Target,
-  Shield,
   Megaphone,
   Rocket,
   AlertTriangle,
-  CheckCircle,
   Zap,
   Brain,
+  ArrowRight,
+  Crosshair,
+  BarChart3,
+  Swords,
 } from "lucide-react";
 import { cn, formatRelativeTime } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import * as api from "@/lib/api";
 import type { MarketingBrief } from "@/lib/types";
 
 export default function BriefsPage() {
   const { data: briefs, loading, refetch } = useBriefs();
   const { data: clusters } = useClusters();
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const router = useRouter();
   const [generating, setGenerating] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
@@ -73,9 +74,6 @@ export default function BriefsPage() {
     }
   }, [refetch]);
 
-  const toggle = (id: string) =>
-    setExpandedId((prev) => (prev === id ? null : id));
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -83,10 +81,10 @@ export default function BriefsPage() {
         <div>
           <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
             <Brain className="w-5 h-5 text-accent" />
-            Marketing Briefs
+            Strategic Market Briefs
           </h1>
           <p className="text-xs text-muted mt-0.5">
-            AI-generated actionable briefs from clustered market signals
+            Executive-grade strategic analysis from clustered market signals
           </p>
         </div>
         <div className="flex gap-2">
@@ -97,7 +95,7 @@ export default function BriefsPage() {
               "px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5",
               scanning
                 ? "bg-surface text-muted cursor-not-allowed"
-                : "bg-purple-500/20 text-purple-400 hover:bg-purple-500/30",
+                : "bg-purple-500/20 text-purple-400 hover:bg-purple-500/30 cursor-pointer",
             )}
           >
             <Zap className={cn("w-3.5 h-3.5", scanning && "animate-pulse")} />
@@ -110,7 +108,7 @@ export default function BriefsPage() {
               "px-3 py-1.5 text-xs font-medium rounded-lg transition-colors flex items-center gap-1.5",
               generating
                 ? "bg-surface text-muted cursor-not-allowed"
-                : "bg-accent/20 text-accent hover:bg-accent/30",
+                : "bg-accent/20 text-accent hover:bg-accent/30 cursor-pointer",
             )}
           >
             <Sparkles
@@ -121,18 +119,22 @@ export default function BriefsPage() {
         </div>
       </div>
 
-      {/* Color Glossary */}
+      {/* Framework Legend */}
       <div className="glass-card p-3 flex items-center gap-6 text-[10px]">
         <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
-          Severity
+          Frameworks
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-orange-500" />
-          <span className="text-muted">High</span>
+          <BarChart3 className="w-3 h-3 text-emerald-400" />
+          <span className="text-muted">SWOT</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-slate-400" />
-          <span className="text-muted">Low</span>
+          <Swords className="w-3 h-3 text-purple-400" />
+          <span className="text-muted">Porter&apos;s 5 Forces</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <Crosshair className="w-3 h-3 text-cyan-400" />
+          <span className="text-muted">Situation Analysis</span>
         </div>
       </div>
 
@@ -194,7 +196,7 @@ export default function BriefsPage() {
           message={
             selectedClusterId
               ? "No briefs match the selected cluster."
-              : "No marketing briefs yet. Click 'Agentic Scan' or 'Generate Brief' to create one."
+              : "No strategic briefs yet. Click 'Agentic Scan' or 'Generate Brief' to create one."
           }
           icon={FileText}
         />
@@ -205,8 +207,7 @@ export default function BriefsPage() {
               key={brief.id}
               brief={brief}
               index={i}
-              expanded={expandedId === brief.id}
-              onToggle={() => toggle(brief.id)}
+              onClick={() => router.push(`/briefs/${brief.id}`)}
             />
           ))}
         </div>
@@ -218,20 +219,30 @@ export default function BriefsPage() {
 function BriefCard({
   brief,
   index,
-  expanded,
-  onToggle,
+  onClick,
 }: {
   brief: MarketingBrief;
   index: number;
-  expanded: boolean;
-  onToggle: () => void;
+  onClick: () => void;
 }) {
-  const confidenceColor =
-    brief.confidence_score >= 0.8
-      ? "text-emerald-400"
-      : brief.confidence_score >= 0.6
-        ? "text-amber-400"
-        : "text-red-400";
+  const sa = brief.situation_analysis;
+  const swot = brief.strategic_frameworks?.swot_analysis;
+  const porter = brief.strategic_frameworks?.porters_five_forces;
+
+  const hasSWOT =
+    swot &&
+    ((swot.strengths?.length ?? 0) > 0 ||
+      (swot.weaknesses?.length ?? 0) > 0 ||
+      (swot.opportunities?.length ?? 0) > 0 ||
+      (swot.threats?.length ?? 0) > 0);
+  const hasPorter = porter && porter.overall_industry_assessment;
+
+  const windowColor =
+    sa?.window_of_action === "immediate"
+      ? "text-red-400 bg-red-500/10 border-red-500/30"
+      : sa?.window_of_action === "near-term"
+        ? "text-amber-400 bg-amber-500/10 border-amber-500/30"
+        : "text-blue-400 bg-blue-500/10 border-blue-500/30";
 
   const horizonIcon =
     brief.time_horizon === "immediate"
@@ -246,13 +257,10 @@ function BriefCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="glass-card overflow-hidden"
+      className="glass-card overflow-hidden hover:border-accent/30 transition-colors cursor-pointer"
+      onClick={onClick}
     >
-      {/* Collapsed header */}
-      <button
-        onClick={onToggle}
-        className="w-full p-4 flex items-center gap-3 text-left hover:bg-surface-hover transition-colors"
-      >
+      <div className="p-4 flex items-center gap-3">
         <div className="p-2 rounded-lg bg-accent/10 shrink-0">
           <FileText className="w-4 h-4 text-accent" />
         </div>
@@ -268,10 +276,58 @@ function BriefCard({
             )}
           </div>
           <p className="text-xs text-muted line-clamp-1">
-            {brief.executive_summary}
+            {sa?.what_happened || "Strategic analysis available"}
           </p>
+
+          {/* Framework indicators */}
+          <div className="flex items-center gap-3 mt-2">
+            {brief.entity_names.length > 0 && (
+              <div className="flex gap-1">
+                {brief.entity_names.slice(0, 3).map((name) => (
+                  <span
+                    key={name}
+                    className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent font-medium"
+                  >
+                    {name}
+                  </span>
+                ))}
+                {brief.entity_names.length > 3 && (
+                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-surface text-muted">
+                    +{brief.entity_names.length - 3}
+                  </span>
+                )}
+              </div>
+            )}
+            <div className="flex items-center gap-1.5">
+              {hasSWOT && (
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-medium">
+                  SWOT
+                </span>
+              )}
+              {hasPorter && (
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-medium">
+                  PORTER
+                </span>
+              )}
+              {brief.action_priorities?.length > 0 && (
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 font-medium">
+                  {brief.action_priorities.length} Actions
+                </span>
+              )}
+            </div>
+          </div>
         </div>
         <div className="flex items-center gap-3 shrink-0">
+          {sa?.window_of_action && (
+            <span
+              className={cn(
+                "text-[10px] px-2 py-0.5 rounded-lg border font-semibold uppercase hidden sm:inline-block",
+                windowColor,
+              )}
+            >
+              {sa.window_of_action}
+            </span>
+          )}
           {brief.therapeutic_area && (
             <span className="text-[10px] px-2 py-0.5 rounded bg-surface text-muted capitalize hidden sm:inline">
               {brief.therapeutic_area}
@@ -283,152 +339,12 @@ function BriefCard({
               {brief.time_horizon}
             </span>
           </div>
-          <span className={cn("text-xs font-mono", confidenceColor)}>
-            {(brief.confidence_score * 100).toFixed(0)}%
-          </span>
           <span className="text-[10px] text-muted">
             {formatRelativeTime(brief.created_at)}
           </span>
-          {expanded ? (
-            <ChevronUp className="w-4 h-4 text-muted" />
-          ) : (
-            <ChevronDown className="w-4 h-4 text-muted" />
-          )}
+          <ArrowRight className="w-4 h-4 text-muted" />
         </div>
-      </button>
-
-      {/* Expanded content */}
-      <AnimatePresence>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="overflow-hidden"
-          >
-            <div className="px-4 pb-4 space-y-4 border-t border-border pt-4">
-              {/* Entity tags */}
-              {brief.entity_names.length > 0 && (
-                <div className="flex gap-1.5 flex-wrap">
-                  {brief.entity_names.map((name) => (
-                    <span
-                      key={name}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-accent/10 text-accent font-medium"
-                    >
-                      {name}
-                    </span>
-                  ))}
-                </div>
-              )}
-
-              {/* Executive Summary */}
-              <BriefSection
-                icon={Sparkles}
-                title="Executive Summary"
-                content={brief.executive_summary}
-                accent
-              />
-
-              {/* Competitive Landscape */}
-              <BriefSection
-                icon={Target}
-                title="Competitive Landscape"
-                content={brief.competitive_landscape}
-              />
-
-              {/* Messaging Recommendations */}
-              <BriefSection
-                icon={Megaphone}
-                title="Messaging Recommendations"
-                content={brief.messaging_recommendations}
-              />
-
-              {/* GTM Implications */}
-              <BriefSection
-                icon={Rocket}
-                title="Go-To-Market Implications"
-                content={brief.gtm_implications}
-              />
-
-              {/* Action items */}
-              {brief.action_items.length > 0 && (
-                <div>
-                  <div className="flex items-center gap-2 mb-2">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
-                      Action Items
-                    </span>
-                  </div>
-                  <div className="space-y-1.5">
-                    {brief.action_items.map((item, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-start gap-2 text-xs text-muted"
-                      >
-                        <span className="text-accent font-mono mt-0.5 shrink-0">
-                          {idx + 1}.
-                        </span>
-                        <span>{item}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Risk Assessment */}
-              <BriefSection
-                icon={Shield}
-                title="Risk Assessment"
-                content={brief.risk_assessment}
-              />
-
-              {/* Footer metadata */}
-              <div className="flex items-center gap-4 pt-2 border-t border-border text-[10px] text-muted">
-                <span className="font-mono">
-                  {brief.source_event_ids.length} source signals
-                </span>
-                <span className="capitalize">
-                  Horizon: {brief.time_horizon}
-                </span>
-                <span className="capitalize">
-                  Area: {brief.therapeutic_area}
-                </span>
-                <span className={cn("font-mono", confidenceColor)}>
-                  Confidence: {(brief.confidence_score * 100).toFixed(0)}%
-                </span>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.div>
-  );
-}
-
-function BriefSection({
-  icon: Icon,
-  title,
-  content,
-  accent,
-}: {
-  icon: React.ElementType;
-  title: string;
-  content: string;
-  accent?: boolean;
-}) {
-  if (!content) return null;
-  return (
-    <div>
-      <div className="flex items-center gap-2 mb-1.5">
-        <Icon
-          className={cn("w-3.5 h-3.5", accent ? "text-accent" : "text-muted")}
-        />
-        <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
-          {title}
-        </span>
       </div>
-      <p className="text-xs text-muted leading-relaxed pl-5.5">{content}</p>
-    </div>
+    </motion.div>
   );
 }

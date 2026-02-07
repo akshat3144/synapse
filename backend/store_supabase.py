@@ -170,12 +170,14 @@ def _brief_to_row(brief: MarketingBrief) -> dict:
         "cluster_id": brief.cluster_id,
         "source_event_ids": brief.source_event_ids,
         "entity_names": brief.entity_names,
-        "executive_summary": brief.executive_summary,
-        "competitive_landscape": brief.competitive_landscape,
-        "messaging_recommendations": brief.messaging_recommendations,
-        "gtm_implications": brief.gtm_implications,
-        "action_items": brief.action_items,
-        "risk_assessment": brief.risk_assessment,
+        "situation_analysis": brief.situation_analysis.model_dump(),
+        "strategic_objective": brief.strategic_objective.model_dump(),
+        "strategic_frameworks": brief.strategic_frameworks.model_dump(),
+        "target_audiences": [t.model_dump() for t in brief.target_audiences],
+        "messaging_strategy": brief.messaging_strategy,
+        "gtm_implications": brief.gtm_implications.model_dump(),
+        "action_priorities": [a.model_dump() for a in brief.action_priorities],
+        "risk_and_uncertainty_assessment": brief.risk_and_uncertainty_assessment,
         "therapeutic_area": brief.therapeutic_area,
         "time_horizon": brief.time_horizon,
         "confidence_score": brief.confidence_score,
@@ -184,7 +186,37 @@ def _brief_to_row(brief: MarketingBrief) -> dict:
 
 
 def _row_to_brief(row: dict) -> MarketingBrief:
-    from models import BriefStatus
+    from models import (
+        BriefStatus, SituationAnalysis, StrategicObjective,
+        StrategicFrameworks, SWOTAnalysis, SWOTEntry,
+        PortersFiveForces, PorterForce,
+        TargetAudience, ActionPriority, GTMPhase, GTMImplications,
+    )
+
+    sa_raw = row.get("situation_analysis") or {}
+    so_raw = row.get("strategic_objective") or {}
+    sf_raw = row.get("strategic_frameworks") or {}
+    ta_raw = row.get("target_audiences") or []
+    ap_raw = row.get("action_priorities") or []
+
+    def _parse_gtm(data):
+        if isinstance(data, str):
+            try:
+                import json as _json
+                data = _json.loads(data)
+            except (ValueError, TypeError):
+                return GTMImplications(overall_gtm_assessment=data)
+        if not isinstance(data, dict):
+            return GTMImplications()
+        def _phase(d):
+            return GTMPhase(**d) if isinstance(d, dict) else GTMPhase()
+        return GTMImplications(
+            immediate_actions=_phase(data.get("immediate_actions")),
+            short_term_plan=_phase(data.get("short_term_plan")),
+            long_term_plan=_phase(data.get("long_term_plan")),
+            overall_gtm_assessment=data.get("overall_gtm_assessment", ""),
+        )
+
     return MarketingBrief(
         id=row["id"],
         title=row["title"],
@@ -193,12 +225,14 @@ def _row_to_brief(row: dict) -> MarketingBrief:
         cluster_id=row.get("cluster_id"),
         source_event_ids=row.get("source_event_ids") or [],
         entity_names=row.get("entity_names") or [],
-        executive_summary=row.get("executive_summary", ""),
-        competitive_landscape=row.get("competitive_landscape", ""),
-        messaging_recommendations=row.get("messaging_recommendations", ""),
-        gtm_implications=row.get("gtm_implications", ""),
-        action_items=row.get("action_items") or [],
-        risk_assessment=row.get("risk_assessment", ""),
+        situation_analysis=SituationAnalysis(**sa_raw) if isinstance(sa_raw, dict) else SituationAnalysis(),
+        strategic_objective=StrategicObjective(**so_raw) if isinstance(so_raw, dict) else StrategicObjective(),
+        strategic_frameworks=StrategicFrameworks(**sf_raw) if isinstance(sf_raw, dict) else StrategicFrameworks(),
+        target_audiences=[TargetAudience(**t) if isinstance(t, dict) else TargetAudience() for t in ta_raw],
+        messaging_strategy=row.get("messaging_strategy", ""),
+        gtm_implications=_parse_gtm(row.get("gtm_implications")),
+        action_priorities=[ActionPriority(**a) if isinstance(a, dict) else ActionPriority() for a in ap_raw],
+        risk_and_uncertainty_assessment=row.get("risk_and_uncertainty_assessment", ""),
         therapeutic_area=row.get("therapeutic_area", ""),
         time_horizon=row.get("time_horizon", "immediate"),
         confidence_score=row.get("confidence_score", 0.0),

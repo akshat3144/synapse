@@ -10,7 +10,10 @@ from groq import AsyncGroq
 from config import settings
 from models import (
     Event, MarketingBrief, BriefStatus, SignalCluster,
-    AlertSeverity, EventType, Sentiment
+    AlertSeverity, EventType, Sentiment,
+    SituationAnalysis, StrategicObjective, StrategicFrameworks,
+    SWOTAnalysis, SWOTEntry, PortersFiveForces, PorterForce,
+    TargetAudience, ActionPriority, GTMPhase, GTMImplications,
 )
 from store import store
 
@@ -93,41 +96,64 @@ def detect_signal_clusters(hours: int = 24, min_signals: int = 2) -> List[Signal
 # 2) BRIEF GENERATION — LLM-powered marketing brief from clustered signals
 # ---------------------------------------------------------------------------
 
-BRIEF_SYSTEM_PROMPT = """You are Synapse, an elite AI marketing strategist for pharmaceutical companies with deep expertise in competitive intelligence, brand strategy, and commercial operations.
+BRIEF_SYSTEM_PROMPT = """You are Synapse, an independent pharmaceutical market analyst. You produce concise, executive-grade market briefs.
 
-Your mission: Transform raw market signals into actionable marketing briefs that drive immediate strategic decisions.
+RULES:
+- You are a NEUTRAL analyst. Do NOT take the perspective of any company in the signals. Analyze market-wide impact.
+- Do NOT invent numbers, percentages, market sizes, or timelines. Use only qualitative descriptors (high/moderate/low/material/limited).
+- If something is inferred, say so. If unknown, say so.
+- Be specific to the therapeutic area and market segment. No generic filler.
 
-ANALYSIS FRAMEWORK:
-1. Connect the dots — synthesize multiple signals into a coherent narrative
-2. Think competitively — always analyze through the lens of market positioning
-3. Be specific — avoid generic advice; provide concrete, implementable actions
-4. Quantify impact — assess magnitude and urgency of the opportunity or threat
-5. Prioritize ruthlessly — focus on what matters most to revenue and market share
-
-BRIEF QUALITY CRITERIA:
-- Executive Summary: Must answer "What happened?", "Why does it matter?", and "What's at stake?"
-- Competitive Landscape: Identify winners/losers, shifting dynamics, and white space opportunities
-- Messaging: Provide specific claim language, objection handlers, and proof points for sales teams
-- GTM Implications: Name concrete changes to targeting criteria, channel mix, or launch timing
-- Action Items: Be directive and time-bound; assign to functional owners (e.g., "Medical Affairs should...")
-- Risk Assessment: Identify blind spots, monitoring triggers, and contingency planning needs
-
-RESPOND ONLY in valid JSON with this EXACT structure:
+Respond ONLY in valid JSON matching this exact structure:
 
 {
-  "title": "Brief title — concise, action-oriented, mentions key entity/therapeutic area (max 80 chars)",
-  "executive_summary": "2-4 sentences for C-suite: What changed? Why it matters commercially? What's the business impact? Use specific numbers/entities.",
-  "competitive_landscape": "Detailed competitive analysis (150-250 words): How does this shift market dynamics? Who gains/loses share? What's the new competitive positioning? Identify strategic opportunities or threats. Be specific about brand differentiation implications.",
-  "messaging_recommendations": "Concrete messaging guidance (150-200 words): Exact claims to emphasize, objection handlers for physician concerns, proof points to leverage, messages to retire/de-emphasize. Frame as if briefing a sales team. Use quotation marks for specific language.",
-  "gtm_implications": "Go-to-market strategy changes (100-150 words): Targeting shifts (which HCP segments to prioritize/deprioritize), positioning adjustments, channel strategy changes (e.g., digital vs field), promotional timing, budget reallocation recommendations.",
-  "action_items": ["Array of 4-6 specific, time-bound actions. Format: '[Owner]: [Action verb] [specific task] by [timeframe]'. Example: 'Brand Team: Update core visual aid with comparative efficacy data by end of week'"],
-  "risk_assessment": "Key risks and monitoring plan (75-125 words): What could go wrong? What are we not seeing? Leading indicators to track? Contingency planning needs?",
-  "therapeutic_area": "Primary therapeutic area (use standard categories: oncology, immunology, cardiology, diabetes, CNS, rare disease, etc.)",
-  "time_horizon": "immediate (act today), short-term (act this week), or long-term (strategic/monitoring)",
-  "confidence_score": 0.85 (float 0-1: >0.8=high confidence, strong signal clarity; 0.6-0.8=moderate, some ambiguity; <0.6=low, speculative/incomplete data)
+  "title": "Concise market-level title",
+  "situation_analysis": {
+    "what_happened": "Fact-based, neutral summary of the event",
+    "why_it_matters": "Market-wide commercial implications",
+    "window_of_action": "immediate / near-term / medium-term"
+  },
+  "strategic_objective": {
+    "primary_objective": "Key strategic question this raises for the market",
+    "secondary_objective": "Secondary risk or opportunity created",
+    "definition_of_success": "What a well-positioned stakeholder would achieve"
+  },
+  "strategic_frameworks": {
+    "swot_analysis": {
+      "strengths": [{"factor": "", "strategic_relevance": "", "competitive_implication": "", "strategic_response": ""}],
+      "weaknesses": [{"factor": "", "strategic_relevance": "", "competitive_implication": "", "strategic_response": ""}],
+      "opportunities": [{"factor": "", "strategic_relevance": "", "competitive_implication": "", "strategic_response": ""}],
+      "threats": [{"factor": "", "strategic_relevance": "", "competitive_implication": "", "strategic_response": ""}],
+      "synthesis": "What to exploit, protect, and avoid"
+    },
+    "porters_five_forces": {
+      "threat_of_new_entrants": {"force_intensity": "low/moderate/high", "core_drivers": [], "strategic_implication": "", "recommended_posture": ""},
+      "bargaining_power_of_buyers": {"force_intensity": "", "core_drivers": [], "strategic_implication": "", "recommended_posture": ""},
+      "bargaining_power_of_suppliers": {"force_intensity": "", "core_drivers": [], "strategic_implication": "", "recommended_posture": ""},
+      "threat_of_substitutes": {"force_intensity": "", "core_drivers": [], "strategic_implication": "", "recommended_posture": ""},
+      "competitive_rivalry": {"force_intensity": "", "core_drivers": [], "strategic_implication": "", "recommended_posture": ""},
+      "overall_industry_assessment": "Attractiveness shift + recommended posture"
+    },
+    "integrated_strategic_insights": "Synthesize SWOT+Porter into: strategy type favored, where opportunity concentrates, where risk concentrates, key trade-offs"
+  },
+  "target_audiences": [{"who": "Stakeholder segment", "why_they_matter": "Why this event affects them", "strategic_intent": "defensive/opportunistic/wait-and-see"}],
+  "messaging_strategy": "How market narrative shifts. Key themes, objections, narratives to avoid.",
+  "gtm_implications": {
+    "immediate_actions": {"market_access": "Formulary/PA/step-therapy impact in 0-30 days", "prescriber_strategy": "Immediate prescriber behavior shifts", "channel_distribution": "Urgent channel adjustments needed", "competitive_positioning": "Immediate competitive response required", "patient_impact": "Immediate patient access/journey changes"},
+    "short_term_plan": {"market_access": "Payer strategy adjustments over 1-6 months", "prescriber_strategy": "Specialist vs PCP targeting shifts, line-of-therapy changes", "channel_distribution": "Specialty vs retail, digital vs field rebalancing", "competitive_positioning": "Brand differentiation and positioning evolution", "patient_impact": "Patient support programs, adherence strategy"},
+    "long_term_plan": {"market_access": "Structural payer/reimbursement landscape shifts over 6-18 months", "prescriber_strategy": "KOL engagement, guideline influence, medical education", "channel_distribution": "Portfolio-level channel strategy, new distribution models", "competitive_positioning": "Lifecycle management, next-gen pipeline positioning", "patient_impact": "Real-world evidence strategy, outcomes-based value story"},
+    "overall_gtm_assessment": "Executive summary of GTM posture: where to invest, defend, and divest"
+  },
+  "action_priorities": [{"owner": "Stakeholder type", "action": "Specific action", "timeframe": "immediate/near-term/monitor"}],
+  "risk_and_uncertainty_assessment": "Key unknowns, leading indicators to watch, triggers for reassessment.",
+  "therapeutic_area": "e.g. oncology, cardiology, immunology",
+  "time_horizon": "immediate/short-term/long-term"
 }
 
-CRITICAL: Output ONLY valid JSON. No markdown, no explanations, no preamble. Ensure all fields are present and properly escaped."""
+SWOT analyzes the MARKET SEGMENT, not any single company. Porter's forces use buyers=payers/health systems, suppliers=CDMOs/API manufacturers, substitutes=generics/biosimilars/alternative modalities.
+GTM must be phase-wise with 3 phases (immediate_actions 0-30d, short_term_plan 1-6mo, long_term_plan 6-18mo). Each phase MUST have all 5 fields filled with 2-3 sentences each: market_access, prescriber_strategy, channel_distribution, competitive_positioning, patient_impact. No empty or one-liner GTM fields.
+Provide 2-4 SWOT entries per quadrant, 2-3 core_drivers per force, 3-5 target audiences, 4-6 action priorities.
+Output ONLY valid JSON. No markdown, no preamble."""
 
 
 async def generate_brief_from_cluster(cluster: SignalCluster) -> MarketingBrief:
@@ -142,7 +168,7 @@ async def generate_brief_from_cluster(cluster: SignalCluster) -> MarketingBrief:
             status=BriefStatus.ERROR,
             trigger="auto",
             cluster_id=cluster.id,
-            executive_summary="No events found for this cluster.",
+            situation_analysis=SituationAnalysis(what_happened="No events found for this cluster."),
         )
 
     # Build event digest for the LLM
@@ -154,14 +180,13 @@ async def generate_brief_from_cluster(cluster: SignalCluster) -> MarketingBrief:
         for e in events
     ])
 
-    user_prompt = f"""Analyze these {len(events)} related pharma market signals about {', '.join(cluster.entity_names)} and generate a marketing brief:
+    user_prompt = f"""Analyze these {len(events)} related pharma market signals involving {', '.join(cluster.entity_names)} and generate an executive-grade strategic market brief from the perspective of an independent market analyst:
 
 --- SIGNALS ---
 {event_digest}
 --- END SIGNALS ---
 
-Generate a comprehensive marketing brief that a pharma brand manager can immediately act upon.
-Focus on: messaging to physicians, competitive positioning changes, and Go-To-Market adjustments."""
+Generate a comprehensive strategic brief following the exact JSON structure specified. You are an INDEPENDENT ANALYST — do NOT take the perspective of any company mentioned. Analyze the market-wide impact: competitive dynamics, payer/prescriber/patient implications, channel shifts, and strategic trade-offs for all stakeholders in this space. The GTM section must be deeply market-specific with payer segment, prescriber behavior, channel, and patient journey detail."""
 
     ai = _get_client()
     if not ai:
@@ -177,10 +202,74 @@ Focus on: messaging to physicians, competitive positioning changes, and Go-To-Ma
             ],
             response_format={"type": "json_object"},
             temperature=0.4,
-            max_tokens=1500,
+            max_tokens=5000,
         )
 
         result = json.loads(response.choices[0].message.content)
+
+        # Parse nested structures
+        sit = result.get("situation_analysis", {})
+        obj = result.get("strategic_objective", {})
+        fw = result.get("strategic_frameworks", {})
+        swot_raw = fw.get("swot_analysis", {})
+        porter_raw = fw.get("porters_five_forces", {})
+
+        def parse_swot_entries(entries):
+            if not isinstance(entries, list):
+                return []
+            return [SWOTEntry(**e) if isinstance(e, dict) else SWOTEntry(factor=str(e)) for e in entries]
+
+        def parse_porter_force(data):
+            if not isinstance(data, dict):
+                return PorterForce()
+            return PorterForce(**data)
+
+        def parse_target_audiences(items):
+            if not isinstance(items, list):
+                return []
+            return [TargetAudience(**t) if isinstance(t, dict) else TargetAudience(who=str(t)) for t in items]
+
+        def parse_action_priorities(items):
+            if not isinstance(items, list):
+                return []
+            parsed = []
+            for item in items:
+                if isinstance(item, dict):
+                    parsed.append(ActionPriority(**item))
+                elif isinstance(item, str):
+                    parts = item.split(":", 1)
+                    if len(parts) == 2:
+                        parsed.append(ActionPriority(owner=parts[0].strip(), action=parts[1].strip(), timeframe=""))
+                    else:
+                        parsed.append(ActionPriority(owner="", action=item, timeframe=""))
+            return parsed
+
+        def parse_gtm_phase(data):
+            if not isinstance(data, dict):
+                return GTMPhase()
+            return GTMPhase(
+                market_access=data.get("market_access", ""),
+                prescriber_strategy=data.get("prescriber_strategy", ""),
+                channel_distribution=data.get("channel_distribution", ""),
+                competitive_positioning=data.get("competitive_positioning", ""),
+                patient_impact=data.get("patient_impact", ""),
+            )
+
+        def parse_gtm_implications(data):
+            # Handle both old string format and new structured format
+            if isinstance(data, str):
+                try:
+                    data = json.loads(data)
+                except (json.JSONDecodeError, TypeError):
+                    return GTMImplications(overall_gtm_assessment=data)
+            if not isinstance(data, dict):
+                return GTMImplications()
+            return GTMImplications(
+                immediate_actions=parse_gtm_phase(data.get("immediate_actions")),
+                short_term_plan=parse_gtm_phase(data.get("short_term_plan")),
+                long_term_plan=parse_gtm_phase(data.get("long_term_plan")),
+                overall_gtm_assessment=data.get("overall_gtm_assessment", ""),
+            )
 
         brief = MarketingBrief(
             title=result.get("title", f"Brief: {cluster.theme}"),
@@ -189,15 +278,42 @@ Focus on: messaging to physicians, competitive positioning changes, and Go-To-Ma
             cluster_id=cluster.id,
             source_event_ids=cluster.event_ids,
             entity_names=cluster.entity_names,
-            executive_summary=result.get("executive_summary", ""),
-            competitive_landscape=result.get("competitive_landscape", ""),
-            messaging_recommendations=result.get("messaging_recommendations", ""),
-            gtm_implications=result.get("gtm_implications", ""),
-            action_items=result.get("action_items", []),
-            risk_assessment=result.get("risk_assessment", ""),
+            situation_analysis=SituationAnalysis(
+                what_happened=sit.get("what_happened", ""),
+                why_it_matters=sit.get("why_it_matters", ""),
+                window_of_action=sit.get("window_of_action", ""),
+            ),
+            strategic_objective=StrategicObjective(
+                primary_objective=obj.get("primary_objective", ""),
+                secondary_objective=obj.get("secondary_objective", ""),
+                definition_of_success=obj.get("definition_of_success", ""),
+            ),
+            strategic_frameworks=StrategicFrameworks(
+                swot_analysis=SWOTAnalysis(
+                    strengths=parse_swot_entries(swot_raw.get("strengths", [])),
+                    weaknesses=parse_swot_entries(swot_raw.get("weaknesses", [])),
+                    opportunities=parse_swot_entries(swot_raw.get("opportunities", [])),
+                    threats=parse_swot_entries(swot_raw.get("threats", [])),
+                    synthesis=swot_raw.get("synthesis", ""),
+                ),
+                porters_five_forces=PortersFiveForces(
+                    threat_of_new_entrants=parse_porter_force(porter_raw.get("threat_of_new_entrants")),
+                    bargaining_power_of_buyers=parse_porter_force(porter_raw.get("bargaining_power_of_buyers")),
+                    bargaining_power_of_suppliers=parse_porter_force(porter_raw.get("bargaining_power_of_suppliers")),
+                    threat_of_substitutes=parse_porter_force(porter_raw.get("threat_of_substitutes")),
+                    competitive_rivalry=parse_porter_force(porter_raw.get("competitive_rivalry")),
+                    overall_industry_assessment=porter_raw.get("overall_industry_assessment", ""),
+                ),
+                integrated_strategic_insights=fw.get("integrated_strategic_insights", ""),
+            ),
+            target_audiences=parse_target_audiences(result.get("target_audiences", [])),
+            messaging_strategy=result.get("messaging_strategy", ""),
+            gtm_implications=parse_gtm_implications(result.get("gtm_implications")),
+            action_priorities=parse_action_priorities(result.get("action_priorities", [])),
+            risk_and_uncertainty_assessment=result.get("risk_and_uncertainty_assessment", ""),
             therapeutic_area=result.get("therapeutic_area", ""),
             time_horizon=result.get("time_horizon", "immediate"),
-            confidence_score=float(result.get("confidence_score", 0.7)),
+            confidence_score=0.0,
         )
         logger.info(f"Generated brief: {brief.title}")
         return brief
@@ -217,7 +333,7 @@ async def generate_brief_from_events(event_ids: List[str], prompt: str = "") -> 
             title="Manual Brief",
             status=BriefStatus.ERROR,
             trigger="manual",
-            executive_summary="No valid events provided.",
+            situation_analysis=SituationAnalysis(what_happened="No valid events provided."),
         )
 
     entity_names = list(set(ent.name for e in events for ent in e.entities))
@@ -244,32 +360,31 @@ def _generate_fallback_brief(cluster: SignalCluster, events: List[Event]) -> Mar
     entity_str = ", ".join(cluster.entity_names[:5])
     type_str = ", ".join(f"{t} ({c})" for t, c in event_types.most_common())
 
-    exec_summary = (
+    what_happened = (
         f"{cluster.signal_count} related signals detected for {entity_str}. "
-        f"Signal types: {type_str}. "
-        f"Overall sentiment: {dominant_sentiment}."
+        f"Signal types: {type_str}."
     )
 
     actions = []
     if "recall" in event_types:
-        actions.append("Immediately update safety messaging for affected products")
-        actions.append("Prepare physician talking points addressing safety concerns")
+        actions.append(ActionPriority(owner="Medical Affairs", action="Update safety messaging for affected products", timeframe="immediate"))
+        actions.append(ActionPriority(owner="Commercial", action="Prepare physician talking points addressing safety concerns", timeframe="immediate"))
     if "approval" in event_types:
-        actions.append("Update promotional materials with new indication data")
-        actions.append("Brief sales team on competitive positioning changes")
+        actions.append(ActionPriority(owner="Brand Team", action="Update promotional materials with new indication data", timeframe="near-term"))
+        actions.append(ActionPriority(owner="Sales Leadership", action="Brief sales team on competitive positioning changes", timeframe="near-term"))
     if "launch" in event_types:
-        actions.append("Assess competitive impact of new market entrant")
-        actions.append("Review and refresh brand differentiation messaging")
+        actions.append(ActionPriority(owner="Strategy", action="Assess competitive impact of new market entrant", timeframe="immediate"))
+        actions.append(ActionPriority(owner="Brand Team", action="Review and refresh brand differentiation messaging", timeframe="near-term"))
     if "label_change" in event_types:
-        actions.append("Review updated labeling for messaging compliance")
-        actions.append("Update medical affairs materials to reflect label changes")
+        actions.append(ActionPriority(owner="Regulatory", action="Review updated labeling for messaging compliance", timeframe="immediate"))
+        actions.append(ActionPriority(owner="Medical Affairs", action="Update medical affairs materials to reflect label changes", timeframe="near-term"))
     if "partnership" in event_types:
-        actions.append("Monitor partnership developments for competitive intelligence")
+        actions.append(ActionPriority(owner="Competitive Intelligence", action="Monitor partnership developments for strategic impact", timeframe="monitor"))
     if not actions:
         actions = [
-            "Monitor ongoing developments for this entity cluster",
-            "Review current messaging for alignment with latest signals",
-            "Brief cross-functional team on market intelligence update",
+            ActionPriority(owner="Intelligence Team", action="Monitor ongoing developments for this entity cluster", timeframe="monitor"),
+            ActionPriority(owner="Brand Team", action="Review current messaging for alignment with latest signals", timeframe="near-term"),
+            ActionPriority(owner="Cross-functional", action="Brief leadership team on market intelligence update", timeframe="near-term"),
         ]
 
     return MarketingBrief(
@@ -279,15 +394,56 @@ def _generate_fallback_brief(cluster: SignalCluster, events: List[Event]) -> Mar
         cluster_id=cluster.id,
         source_event_ids=cluster.event_ids,
         entity_names=cluster.entity_names,
-        executive_summary=exec_summary,
-        competitive_landscape=f"Competitive signals detected for {entity_str} across {len(event_types)} categories.",
-        messaging_recommendations=f"Review and adjust physician messaging in light of {dominant_sentiment} sentiment signals.",
-        gtm_implications=f"Consider GTM strategy adjustments based on {cluster.signal_count} recent market signals.",
-        action_items=actions[:5],
-        risk_assessment=f"Key risk: {'negative' if dominant_sentiment == 'negative' else 'rapidly evolving'} market signals require close monitoring.",
+        situation_analysis=SituationAnalysis(
+            what_happened=what_happened,
+            why_it_matters=f"Overall sentiment is {dominant_sentiment}, requiring strategic attention.",
+            window_of_action="immediate" if cluster.severity.value in ["critical", "high"] else "near-term",
+        ),
+        strategic_objective=StrategicObjective(
+            primary_objective="Assess and respond to evolving market signals",
+            secondary_objective="Identify actionable opportunities from market shifts",
+            definition_of_success="Leadership has clear situational awareness and a prioritized action plan",
+        ),
+        strategic_frameworks=StrategicFrameworks(
+            swot_analysis=SWOTAnalysis(
+                strengths=[SWOTEntry(factor="Early signal detection", strategic_relevance="Enables proactive response", competitive_implication="Time advantage over slower competitors", strategic_response="Accelerate decision-making cycle")],
+                weaknesses=[SWOTEntry(factor="Incomplete information", strategic_relevance="Limits confidence in directional calls", competitive_implication="Risk of premature action", strategic_response="Establish monitoring triggers before committing resources")],
+                opportunities=[SWOTEntry(factor="Market disruption window", strategic_relevance=f"Signals indicate shifting dynamics for {entity_str}", competitive_implication="First-mover advantage available", strategic_response="Prepare contingent response plans")],
+                threats=[SWOTEntry(factor=f"{'Negative' if dominant_sentiment == 'negative' else 'Rapidly evolving'} market signals", strategic_relevance="Could worsen competitive position if unaddressed", competitive_implication="Competitors may be acting on same signals", strategic_response="Close monitoring with defined escalation triggers")],
+                synthesis=f"Exploit early detection advantage. Protect against incomplete information risk. Avoid premature large-scale resource commitments.",
+            ),
+            integrated_strategic_insights=f"The {cluster.signal_count} signals for {entity_str} suggest a need for {'defensive positioning' if dominant_sentiment == 'negative' else 'selective engagement'}. Leadership should focus on monitoring and preparedness rather than full commitment until signal clarity improves.",
+        ),
+        messaging_strategy=f"Review and adjust physician messaging in light of {dominant_sentiment} sentiment signals. Prioritize factual, defensible positioning.",
+        gtm_implications=GTMImplications(
+            immediate_actions=GTMPhase(
+                market_access="Assess whether any formulary or prior authorization changes are triggered by these signals. Monitor payer bulletins.",
+                prescriber_strategy="Alert field teams to updated competitive landscape. Prepare talking points for top prescribers.",
+                channel_distribution="Evaluate if specialty pharmacy or distribution changes are needed. Ensure supply chain continuity.",
+                competitive_positioning="Review current competitive deck for accuracy given new signals. Flag any outdated claims.",
+                patient_impact="Monitor patient access and adherence patterns. Prepare patient support resources if disruptions expected.",
+            ),
+            short_term_plan=GTMPhase(
+                market_access="Engage payer account teams for formulary review cycle preparation. Develop updated value dossier if needed.",
+                prescriber_strategy="Adjust KOL engagement plan and speaker programs to reflect new market dynamics. Update segmentation if warranted.",
+                channel_distribution="Evaluate specialty vs retail pharmacy mix. Consider digital engagement channel expansion.",
+                competitive_positioning=f"Refine brand positioning for {entity_str} based on competitive shifts. Update share-of-voice targets.",
+                patient_impact="Develop or update patient education materials. Assess hub services adequacy for evolving patient needs.",
+            ),
+            long_term_plan=GTMPhase(
+                market_access="Plan for next contracting cycle with updated evidence package. Monitor policy and guideline shifts.",
+                prescriber_strategy="Invest in medical education and guideline influence. Build evidence generation strategy for real-world data.",
+                channel_distribution="Explore portfolio-level channel optimization. Evaluate new distribution models and partnerships.",
+                competitive_positioning="Lifecycle management planning. Assess pipeline positioning against anticipated competitive entries.",
+                patient_impact="Build outcomes-based value narrative. Develop long-term patient engagement and retention strategies.",
+            ),
+            overall_gtm_assessment=f"Market signals for {entity_str} require phased GTM response. Immediate focus on field readiness and payer monitoring, short-term on positioning refinement, long-term on lifecycle strategy.",
+        ),
+        action_priorities=actions[:6],
+        risk_and_uncertainty_assessment=f"Key risk: {'negative' if dominant_sentiment == 'negative' else 'rapidly evolving'} market signals require close monitoring. Leading indicators: signal volume trajectory, sentiment shift direction, competitive response patterns.",
         therapeutic_area="general",
         time_horizon="immediate" if cluster.severity.value in ["critical", "high"] else "short-term",
-        confidence_score=0.6,
+        confidence_score=0.0,
     )
 
 

@@ -171,8 +171,86 @@ class BriefStatus(str, Enum):
     ERROR = "error"
 
 
+# --- Strategic Framework sub-models ---
+
+class SWOTEntry(BaseModel):
+    factor: str = ""
+    strategic_relevance: str = ""
+    competitive_implication: str = ""
+    strategic_response: str = ""
+
+
+class SWOTAnalysis(BaseModel):
+    strengths: List[SWOTEntry] = []
+    weaknesses: List[SWOTEntry] = []
+    opportunities: List[SWOTEntry] = []
+    threats: List[SWOTEntry] = []
+    synthesis: str = ""
+
+
+class PorterForce(BaseModel):
+    force_intensity: str = ""  # low / moderate / high
+    core_drivers: List[str] = []
+    strategic_implication: str = ""
+    recommended_posture: str = ""
+
+
+class PortersFiveForces(BaseModel):
+    threat_of_new_entrants: PorterForce = Field(default_factory=PorterForce)
+    bargaining_power_of_buyers: PorterForce = Field(default_factory=PorterForce)
+    bargaining_power_of_suppliers: PorterForce = Field(default_factory=PorterForce)
+    threat_of_substitutes: PorterForce = Field(default_factory=PorterForce)
+    competitive_rivalry: PorterForce = Field(default_factory=PorterForce)
+    overall_industry_assessment: str = ""
+
+
+class StrategicFrameworks(BaseModel):
+    swot_analysis: SWOTAnalysis = Field(default_factory=SWOTAnalysis)
+    porters_five_forces: PortersFiveForces = Field(default_factory=PortersFiveForces)
+    integrated_strategic_insights: str = ""
+
+
+class SituationAnalysis(BaseModel):
+    what_happened: str = ""
+    why_it_matters: str = ""
+    window_of_action: str = ""
+
+
+class StrategicObjective(BaseModel):
+    primary_objective: str = ""
+    secondary_objective: str = ""
+    definition_of_success: str = ""
+
+
+class TargetAudience(BaseModel):
+    who: str = ""
+    why_they_matter: str = ""
+    strategic_intent: str = ""  # defend / convert / deprioritize
+
+
+class GTMPhase(BaseModel):
+    market_access: str = ""
+    prescriber_strategy: str = ""
+    channel_distribution: str = ""
+    competitive_positioning: str = ""
+    patient_impact: str = ""
+
+
+class GTMImplications(BaseModel):
+    immediate_actions: GTMPhase = Field(default_factory=GTMPhase)   # 0-30 days
+    short_term_plan: GTMPhase = Field(default_factory=GTMPhase)     # 1-6 months
+    long_term_plan: GTMPhase = Field(default_factory=GTMPhase)      # 6-18 months
+    overall_gtm_assessment: str = ""
+
+
+class ActionPriority(BaseModel):
+    owner: str = ""
+    action: str = ""
+    timeframe: str = ""  # immediate / near-term / monitor
+
+
 class MarketingBrief(BaseModel):
-    """An AI-generated marketing brief based on clustered signals."""
+    """An AI-generated strategic market brief based on clustered signals."""
     id: str = Field(default_factory=lambda: f"brief_{uuid.uuid4().hex[:8]}")
     title: str
     status: BriefStatus = BriefStatus.READY
@@ -183,13 +261,15 @@ class MarketingBrief(BaseModel):
     source_event_ids: List[str] = []
     entity_names: List[str] = []
 
-    # Brief content sections
-    executive_summary: str = ""
-    competitive_landscape: str = ""
-    messaging_recommendations: str = ""
-    gtm_implications: str = ""
-    action_items: List[str] = []
-    risk_assessment: str = ""
+    # --- New structured brief sections ---
+    situation_analysis: SituationAnalysis = Field(default_factory=SituationAnalysis)
+    strategic_objective: StrategicObjective = Field(default_factory=StrategicObjective)
+    strategic_frameworks: StrategicFrameworks = Field(default_factory=StrategicFrameworks)
+    target_audiences: List[TargetAudience] = []
+    messaging_strategy: str = ""
+    gtm_implications: GTMImplications = Field(default_factory=GTMImplications)
+    action_priorities: List[ActionPriority] = []
+    risk_and_uncertainty_assessment: str = ""
 
     # Metadata
     therapeutic_area: str = ""

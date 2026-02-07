@@ -113,9 +113,85 @@ export interface SourceStatus {
   status: string;
 }
 
-// --- Marketing Briefs ---
+// --- Marketing Briefs (Strategic Framework) ---
 
 export type BriefStatus = "generating" | "ready" | "error";
+
+export interface SWOTEntry {
+  factor: string;
+  strategic_relevance: string;
+  competitive_implication: string;
+  strategic_response: string;
+}
+
+export interface SWOTAnalysis {
+  strengths: SWOTEntry[];
+  weaknesses: SWOTEntry[];
+  opportunities: SWOTEntry[];
+  threats: SWOTEntry[];
+  synthesis: string;
+}
+
+export interface PorterForce {
+  force_intensity: string;
+  core_drivers: string[];
+  strategic_implication: string;
+  recommended_posture: string;
+}
+
+export interface PortersFiveForces {
+  threat_of_new_entrants: PorterForce;
+  bargaining_power_of_buyers: PorterForce;
+  bargaining_power_of_suppliers: PorterForce;
+  threat_of_substitutes: PorterForce;
+  competitive_rivalry: PorterForce;
+  overall_industry_assessment: string;
+}
+
+export interface StrategicFrameworks {
+  swot_analysis: SWOTAnalysis;
+  porters_five_forces: PortersFiveForces;
+  integrated_strategic_insights: string;
+}
+
+export interface SituationAnalysis {
+  what_happened: string;
+  why_it_matters: string;
+  window_of_action: string;
+}
+
+export interface StrategicObjective {
+  primary_objective: string;
+  secondary_objective: string;
+  definition_of_success: string;
+}
+
+export interface TargetAudience {
+  who: string;
+  why_they_matter: string;
+  strategic_intent: string;
+}
+
+export interface ActionPriority {
+  owner: string;
+  action: string;
+  timeframe: string;
+}
+
+export interface GTMPhase {
+  market_access: string;
+  prescriber_strategy: string;
+  channel_distribution: string;
+  competitive_positioning: string;
+  patient_impact: string;
+}
+
+export interface GTMImplications {
+  immediate_actions: GTMPhase;
+  short_term_plan: GTMPhase;
+  long_term_plan: GTMPhase;
+  overall_gtm_assessment: string;
+}
 
 export interface MarketingBrief {
   id: string;
@@ -125,12 +201,14 @@ export interface MarketingBrief {
   cluster_id: string | null;
   source_event_ids: string[];
   entity_names: string[];
-  executive_summary: string;
-  competitive_landscape: string;
-  messaging_recommendations: string;
-  gtm_implications: string;
-  action_items: string[];
-  risk_assessment: string;
+  situation_analysis: SituationAnalysis;
+  strategic_objective: StrategicObjective;
+  strategic_frameworks: StrategicFrameworks;
+  target_audiences: TargetAudience[];
+  messaging_strategy: string;
+  gtm_implications: GTMImplications;
+  action_priorities: ActionPriority[];
+  risk_and_uncertainty_assessment: string;
   therapeutic_area: string;
   time_horizon: string;
   confidence_score: number;
