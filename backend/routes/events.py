@@ -1,6 +1,6 @@
 """Event routes — list, get, stats, search."""
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Query, HTTPException
 from typing import Optional, List
 from datetime import datetime, timedelta, timezone
 from collections import Counter
@@ -48,7 +48,7 @@ async def get_stats():
 async def get_event(event_id: str):
     event = store.get_event_by_id(event_id)
     if not event:
-        return {"error": "Event not found"}, 404
+        raise HTTPException(status_code=404, detail="Event not found")
     return event.model_dump()
 
 
