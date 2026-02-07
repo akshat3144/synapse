@@ -9,6 +9,7 @@ import type {
   SourceStatus,
   MarketingBrief,
   SignalCluster,
+  EntityAnalysis,
 } from "./types";
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
@@ -97,6 +98,14 @@ export async function addEntity(entity: {
     body: JSON.stringify(entity),
   });
   return res.entity;
+}
+
+export async function getEntity(id: string): Promise<TrackedEntity> {
+  return apiFetch<TrackedEntity>(`/api/v1/entities/${id}`);
+}
+
+export async function getEntityAnalysis(id: string): Promise<EntityAnalysis> {
+  return apiFetch<EntityAnalysis>(`/api/v1/entities/${id}/analysis`);
 }
 
 // Sources

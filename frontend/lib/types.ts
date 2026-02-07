@@ -13,7 +13,7 @@ export type SourceType =
   | "news"
   | "clinical_trials";
 export type Sentiment = "positive" | "negative" | "neutral";
-export type EntityType = "company" | "drug" | "disease";
+export type EntityType = "company" | "drug";
 export type AlertSeverity = "critical" | "high" | "medium" | "low";
 
 export interface Entity {
@@ -223,4 +223,25 @@ export interface SignalCluster {
   signal_count: number;
   severity: AlertSeverity;
   created_at: string;
+}
+
+export interface TimelinePoint {
+  date: string;
+  count: number;
+}
+
+export interface RelatedEntity {
+  name: string;
+  count: number;
+}
+
+export interface EntityAnalysis {
+  entity: TrackedEntity;
+  total_events: number;
+  sentiment_breakdown: { positive: number; negative: number; neutral: number };
+  event_type_breakdown: Record<string, number>;
+  source_breakdown: Record<string, number>;
+  timeline: TimelinePoint[];
+  related_entities: RelatedEntity[];
+  recent_events: Event[];
 }
