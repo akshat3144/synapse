@@ -387,6 +387,29 @@ class DataStore:
             q = q.eq("type", entity_type.value)
         return [_row_to_entity(r) for r in q.execute().data]
 
+    def get_entity_by_id(self, entity_id: str):
+        if not self.sb:
+            return self._fallback.get_entity_by_id(entity_id)
+        rows = self._q("tracked_entities").select("*").eq("id", entity_id).execute().data
+        return _row_to_entity(rows[0]) if rows else None
+
+    def get_events_for_entity(self, entity_name: str, limit: int = 50):
+        """Return events that mention the given entity name."""
+        if not self.sb:
+            return self._fallback.get_events_for_entity(entity_name, limit)
+        # Supabase: entities is a JSONB column; use cs. filter with JSON string
+        import json
+        rows = (
+            self._q("events")
+            .select("*")
+            .filter("entities", "cs", json.dumps([{"name": entity_name}]))
+            .order("created_at", desc=True)
+            .limit(limit)
+            .execute()
+            .data
+        )
+        return [_row_to_event(r) for r in rows]
+
     # ======================================================================
     #  Sources
     # ======================================================================
@@ -688,6 +711,19 @@ class _InMemoryFallback:
         if entity_type:
             return [e for e in self.entities if e.type == entity_type]
         return self.entities
+
+    def get_entity_by_id(self, entity_id: str):
+        for e in self.entities:
+            if e.id == entity_id:
+                return e
+        return None
+
+    def get_events_for_entity(self, entity_name: str, limit: int = 50):
+        matched = [
+            e for e in self.events
+            if any(ent.name.lower() == entity_name.lower() for ent in e.entities)
+        ]
+        return matched[:limit]
 
     def get_sources(self):
         return self.sources
