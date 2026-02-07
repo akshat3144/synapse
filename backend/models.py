@@ -1,0 +1,151 @@
+from pydantic import BaseModel, Field
+from typing import List, Optional
+from datetime import datetime
+from enum import Enum
+import uuid
+
+
+class EventType(str, Enum):
+    APPROVAL = "approval"
+    RECALL = "recall"
+    LAUNCH = "launch"
+    PARTNERSHIP = "partnership"
+    LAWSUIT = "lawsuit"
+    CLINICAL_TRIAL = "clinical_trial"
+    NEWS = "news"
+
+
+class SourceType(str, Enum):
+    FDA = "fda"
+    NEWS = "news"
+    CLINICAL_TRIALS = "clinical_trials"
+    SEC = "sec"
+    PR = "press_release"
+
+
+class Sentiment(str, Enum):
+    POSITIVE = "positive"
+    NEGATIVE = "negative"
+    NEUTRAL = "neutral"
+
+
+class EntityType(str, Enum):
+    COMPANY = "company"
+    DRUG = "drug"
+    DISEASE = "disease"
+
+
+class AlertSeverity(str, Enum):
+    CRITICAL = "critical"
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+# --- Entity ---
+
+class Entity(BaseModel):
+    name: str
+    type: EntityType
+
+
+class TrackedEntity(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
+    name: str
+    type: EntityType
+    event_count: int = 0
+    sentiment: Sentiment = Sentiment.NEUTRAL
+    last_mentioned: Optional[datetime] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# --- Event ---
+
+class Event(BaseModel):
+    id: str = Field(default_factory=lambda: f"evt_{uuid.uuid4().hex[:8]}")
+    title: str
+    summary: str
+    event_type: EventType
+    source: SourceType
+    sentiment: Sentiment = Sentiment.NEUTRAL
+    entities: List[Entity] = []
+    relevance_score: float = 0.5
+    url: str = ""
+    raw_data: Optional[dict] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# --- Alert ---
+
+class Alert(BaseModel):
+    id: str = Field(default_factory=lambda: f"alert_{uuid.uuid4().hex[:6]}")
+    title: str
+    severity: AlertSeverity = AlertSeverity.MEDIUM
+    event_id: Optional[str] = None
+    dismissed: bool = False
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+class AlertRule(BaseModel):
+    id: str = Field(default_factory=lambda: f"rule_{uuid.uuid4().hex[:6]}")
+    keyword: str
+    event_types: List[EventType] = []
+    severity_threshold: AlertSeverity = AlertSeverity.MEDIUM
+    notify_email: bool = False
+    notify_inapp: bool = True
+    active: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# --- Stats ---
+
+class Stats(BaseModel):
+    events_today: int = 0
+    active_alerts: int = 0
+    sources_monitored: int = 5
+    avg_response_time: str = "< 60s"
+    events_trend: List[int] = []
+
+
+# --- Trends ---
+
+class TrendPoint(BaseModel):
+    date: str
+    count: int
+    approvals: int = 0
+    recalls: int = 0
+    launches: int = 0
+    partnerships: int = 0
+    news: int = 0
+
+
+class SentimentPoint(BaseModel):
+    date: str
+    positive: int = 0
+    negative: int = 0
+    neutral: int = 0
+
+
+class EntityMention(BaseModel):
+    name: str
+    type: EntityType
+    count: int
+
+
+class TrendData(BaseModel):
+    event_volume: List[TrendPoint] = []
+    sentiment_trend: List[SentimentPoint] = []
+    top_companies: List[EntityMention] = []
+    top_drugs: List[EntityMention] = []
+    event_type_distribution: dict = {}
+
+
+# --- Source Status ---
+
+class SourceStatus(BaseModel):
+    name: str
+    source_type: SourceType
+    active: bool = True
+    last_fetch: Optional[datetime] = None
+    events_fetched: int = 0
+    status: str = "connected"
