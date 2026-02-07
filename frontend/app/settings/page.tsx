@@ -71,44 +71,39 @@ export default function SettingsPage() {
           <div className="space-y-3">
             {(sources || []).map((src) => {
               const statusIcon =
-                src.status === "ok"
+                src.status === "connected"
                   ? CheckCircle
-                  : src.status === "error"
+                  : src.status === "disabled"
                     ? XCircle
                     : HelpCircle;
               const StatusIcon = statusIcon;
               const statusColor =
-                src.status === "ok"
+                src.status === "connected"
                   ? "text-emerald-400"
-                  : src.status === "error"
+                  : src.status === "disabled"
                     ? "text-red-400"
                     : "text-muted";
 
               return (
                 <div
-                  key={src.source}
+                  key={src.name}
                   className="flex items-center justify-between p-3 rounded-lg bg-surface border border-border"
                 >
                   <div className="flex items-center gap-3">
                     <StatusIcon className={cn("w-4 h-4", statusColor)} />
                     <div>
                       <span className="text-sm font-medium text-foreground capitalize">
-                        {src.source.replace("_", " ")}
+                        {src.name.replace("_", " ")}
                       </span>
-                      {src.error_message && (
-                        <p className="text-xs text-red-400 mt-0.5">
-                          {src.error_message}
-                        </p>
-                      )}
                     </div>
                   </div>
                   <div className="text-right text-xs">
                     <div className="text-muted font-mono">
-                      {src.events_collected} events
+                      {src.events_fetched} events
                     </div>
-                    {src.last_poll && (
+                    {src.last_fetch && (
                       <div className="text-muted">
-                        Last: {formatRelativeTime(src.last_poll)}
+                        Last: {formatRelativeTime(src.last_fetch)}
                       </div>
                     )}
                   </div>

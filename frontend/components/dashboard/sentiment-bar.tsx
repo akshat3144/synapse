@@ -9,22 +9,31 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import type { Stats } from "@/lib/types";
+import type { TrendData } from "@/lib/types";
 import { CardSkeleton } from "@/components/shared/loading";
 
 interface SentimentBarProps {
-  stats: Stats | null;
+  data: TrendData | null;
   loading: boolean;
 }
 
-export function SentimentBar({ stats, loading }: SentimentBarProps) {
+export function SentimentBar({ data, loading }: SentimentBarProps) {
   if (loading) return <CardSkeleton />;
 
-  const bySentiment = stats?.by_sentiment || {};
+  // Sum sentiment from trend data
+  const trend = data?.sentiment_trend || [];
+  const totals = trend.reduce(
+    (acc, pt) => ({
+      positive: acc.positive + pt.positive,
+      neutral: acc.neutral + pt.neutral,
+      negative: acc.negative + pt.negative,
+    }),
+    { positive: 0, neutral: 0, negative: 0 }
+  );
   const chartData = [
-    { name: "Positive", value: bySentiment.positive || 0, fill: "#10b981" },
-    { name: "Neutral", value: bySentiment.neutral || 0, fill: "#64748b" },
-    { name: "Negative", value: bySentiment.negative || 0, fill: "#ef4444" },
+    { name: "Positive", value: totals.positive, fill: "#10b981" },
+    { name: "Neutral", value: totals.neutral, fill: "#64748b" },
+    { name: "Negative", value: totals.negative, fill: "#ef4444" },
   ];
 
   return (

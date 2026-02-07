@@ -14,8 +14,13 @@ export type SourceType =
   | "sec"
   | "press_release";
 export type Sentiment = "positive" | "negative" | "neutral";
-export type EntityType = "company" | "drug" | "person" | "indication";
+export type EntityType = "company" | "drug" | "disease";
 export type AlertSeverity = "critical" | "high" | "medium" | "low";
+
+export interface Entity {
+  name: string;
+  type: EntityType;
+}
 
 export interface Event {
   id: string;
@@ -24,57 +29,59 @@ export interface Event {
   event_type: EventType;
   source: SourceType;
   sentiment: Sentiment;
-  entities: string[];
+  entities: Entity[];
   relevance_score: number;
-  url: string | null;
+  url: string;
   raw_data: Record<string, unknown> | null;
   created_at: string;
 }
 
 export interface Alert {
   id: string;
-  event_id: string;
-  rule_id: string;
+  title: string;
   severity: AlertSeverity;
-  message: string;
+  event_id: string | null;
   dismissed: boolean;
   created_at: string;
 }
 
 export interface AlertRule {
   id: string;
-  name: string;
+  keyword: string;
   event_types: EventType[];
-  keywords: string[];
-  entities: string[];
-  min_relevance: number;
-  severity: AlertSeverity;
+  severity_threshold: AlertSeverity;
+  notify_email: boolean;
+  notify_inapp: boolean;
+  active: boolean;
   created_at: string;
 }
 
 export interface TrackedEntity {
   id: string;
   name: string;
-  entity_type: EntityType;
-  aliases: string[];
-  mention_count: number;
-  last_seen: string | null;
+  type: EntityType;
+  event_count: number;
+  sentiment: Sentiment;
+  last_mentioned: string | null;
   created_at: string;
 }
 
 export interface Stats {
-  total_events: number;
   events_today: number;
-  events_this_week: number;
-  by_type: Record<string, number>;
-  by_source: Record<string, number>;
-  by_sentiment: Record<string, number>;
-  avg_relevance: number;
+  active_alerts: number;
+  sources_monitored: number;
+  avg_response_time: string;
+  events_trend: number[];
 }
 
 export interface TrendPoint {
   date: string;
   count: number;
+  approvals: number;
+  recalls: number;
+  launches: number;
+  partnerships: number;
+  news: number;
 }
 
 export interface SentimentPoint {
@@ -85,20 +92,24 @@ export interface SentimentPoint {
 }
 
 export interface EntityMention {
-  entity: string;
+  name: string;
+  type: string;
   count: number;
 }
 
 export interface TrendData {
-  event_counts: TrendPoint[];
+  event_volume: TrendPoint[];
   sentiment_trend: SentimentPoint[];
-  top_entities: EntityMention[];
+  top_companies: EntityMention[];
+  top_drugs: EntityMention[];
+  event_type_distribution: Record<string, number>;
 }
 
 export interface SourceStatus {
-  source: string;
-  status: "ok" | "error" | "unknown";
-  last_poll: string | null;
-  events_collected: number;
-  error_message: string | null;
+  name: string;
+  source_type: SourceType;
+  active: boolean;
+  last_fetch: string | null;
+  events_fetched: number;
+  status: string;
 }

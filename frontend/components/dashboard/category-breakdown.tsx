@@ -6,21 +6,21 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
-import type { Stats } from "@/lib/types";
+import type { TrendData } from "@/lib/types";
 import { CardSkeleton } from "@/components/shared/loading";
 
 const COLORS = ["#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#ec4899", "#64748b"];
 
 interface CategoryBreakdownProps {
-  stats: Stats | null;
+  data: TrendData | null;
   loading: boolean;
 }
 
-export function CategoryBreakdown({ stats, loading }: CategoryBreakdownProps) {
+export function CategoryBreakdown({ data, loading }: CategoryBreakdownProps) {
   if (loading) return <CardSkeleton />;
 
-  const byType = stats?.by_type || {};
-  const chartData = Object.entries(byType).map(([name, value]) => ({ name, value }));
+  const dist = data?.event_type_distribution || {};
+  const chartData = Object.entries(dist).map(([name, value]) => ({ name, value }));
 
   return (
     <div className="glass-card p-5">

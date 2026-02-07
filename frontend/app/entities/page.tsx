@@ -3,7 +3,7 @@ import { useEntities } from "@/lib/hooks";
 import { useState } from "react";
 import { LoadingSkeleton } from "@/components/shared/loading";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Building2, Pill, User, Stethoscope } from "lucide-react";
+import { Building2, Pill, FlaskConical } from "lucide-react";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import { motion } from "framer-motion";
 import * as api from "@/lib/api";
@@ -12,8 +12,7 @@ const ENTITY_TYPES = [
   { value: undefined, label: "All", icon: Building2 },
   { value: "company", label: "Companies", icon: Building2 },
   { value: "drug", label: "Drugs", icon: Pill },
-  { value: "person", label: "People", icon: User },
-  { value: "indication", label: "Indications", icon: Stethoscope },
+  { value: "disease", label: "Diseases", icon: FlaskConical },
 ];
 
 export default function EntitiesPage() {
@@ -25,7 +24,7 @@ export default function EntitiesPage() {
 
   const handleAdd = async () => {
     if (!newName.trim()) return;
-    await api.addEntity({ name: newName.trim(), entity_type: newType });
+    await api.addEntity({ name: newName.trim(), type: newType });
     setNewName("");
     setShowAdd(false);
     refetch();
@@ -76,8 +75,7 @@ export default function EntitiesPage() {
             >
               <option value="company">Company</option>
               <option value="drug">Drug</option>
-              <option value="person">Person</option>
-              <option value="indication">Indication</option>
+              <option value="disease">Disease</option>
             </select>
           </div>
           <button
@@ -117,13 +115,11 @@ export default function EntitiesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {entities.map((entity, i) => {
             const typeIcon =
-              entity.entity_type === "drug"
+              entity.type === "drug"
                 ? Pill
-                : entity.entity_type === "person"
-                  ? User
-                  : entity.entity_type === "indication"
-                    ? Stethoscope
-                    : Building2;
+                : entity.type === "disease"
+                  ? FlaskConical
+                  : Building2;
             const TypeIcon = typeIcon;
 
             return (
@@ -143,30 +139,18 @@ export default function EntitiesPage() {
                       {entity.name}
                     </h3>
                     <span className="text-xs text-muted capitalize">
-                      {entity.entity_type}
+                      {entity.type}
                     </span>
                     <div className="flex items-center gap-3 mt-2 text-[10px] text-muted">
                       <span className="font-mono">
-                        {entity.mention_count} mentions
+                        {entity.event_count} events
                       </span>
-                      {entity.last_seen && (
+                      {entity.last_mentioned && (
                         <span>
-                          Last: {formatRelativeTime(entity.last_seen)}
+                          Last: {formatRelativeTime(entity.last_mentioned)}
                         </span>
                       )}
                     </div>
-                    {entity.aliases.length > 0 && (
-                      <div className="flex gap-1 mt-2 flex-wrap">
-                        {entity.aliases.map((a) => (
-                          <span
-                            key={a}
-                            className="text-[10px] px-1.5 py-0.5 rounded bg-surface-hover text-muted"
-                          >
-                            {a}
-                          </span>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 </div>
               </motion.div>

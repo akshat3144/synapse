@@ -69,7 +69,7 @@ export default function TrendsPage() {
             </h2>
             <div className="h-[280px]">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data?.event_counts || []}>
+                <AreaChart data={data?.event_volume || []}>
                   <defs>
                     <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
                       <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
@@ -175,7 +175,7 @@ export default function TrendsPage() {
             </h2>
             <div className="h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={data?.top_entities || []} layout="vertical">
+                <BarChart data={[...(data?.top_companies || []), ...(data?.top_drugs || [])].sort((a, b) => b.count - a.count)} layout="vertical">
                   <CartesianGrid
                     strokeDasharray="3 3"
                     stroke="#1e293b"
@@ -188,7 +188,7 @@ export default function TrendsPage() {
                     tickLine={false}
                   />
                   <YAxis
-                    dataKey="entity"
+                    dataKey="name"
                     type="category"
                     tick={{ fontSize: 11, fill: "#e2e8f0" }}
                     axisLine={false}
@@ -205,7 +205,7 @@ export default function TrendsPage() {
                     }}
                   />
                   <Bar dataKey="count" radius={[0, 4, 4, 0]} barSize={16}>
-                    {(data?.top_entities || []).map((_, i) => (
+                    {[...(data?.top_companies || []), ...(data?.top_drugs || [])].sort((a, b) => b.count - a.count).map((_, i) => (
                       <Cell
                         key={i}
                         fill={

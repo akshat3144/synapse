@@ -19,7 +19,7 @@ interface TrendChartProps {
 export function TrendChart({ data, loading }: TrendChartProps) {
   if (loading) return <CardSkeleton />;
 
-  const chartData = data?.event_counts || [];
+  const chartData = data?.event_volume || [];
 
   return (
     <div className="glass-card p-5">

@@ -33,7 +33,8 @@ export async function getEvents(params?: {
   if (params?.limit) sp.set("limit", String(params.limit));
   if (params?.offset) sp.set("offset", String(params.offset));
   const qs = sp.toString();
-  return apiFetch<Event[]>(`/api/v1/events${qs ? `?${qs}` : ""}`);
+  const res = await apiFetch<{ events: Event[] }>(`/api/v1/events${qs ? `?${qs}` : ""}`);
+  return res.events;
 }
 
 export async function getEvent(id: string): Promise<Event> {
@@ -45,7 +46,8 @@ export async function getStats(): Promise<Stats> {
 }
 
 export async function searchEvents(q: string): Promise<Event[]> {
-  return apiFetch<Event[]>(`/api/v1/search?q=${encodeURIComponent(q)}`);
+  const res = await apiFetch<{ results: Event[] }>(`/api/v1/search?q=${encodeURIComponent(q)}`);
+  return res.results;
 }
 
 export async function getTrends(range: string = "7d"): Promise<TrendData> {
@@ -54,7 +56,8 @@ export async function getTrends(range: string = "7d"): Promise<TrendData> {
 
 // Alerts
 export async function getAlerts(): Promise<Alert[]> {
-  return apiFetch<Alert[]>("/api/v1/alerts");
+  const res = await apiFetch<{ alerts: Alert[] }>("/api/v1/alerts");
+  return res.alerts;
 }
 
 export async function createAlertRule(
@@ -66,28 +69,30 @@ export async function createAlertRule(
   });
 }
 
-export async function dismissAlert(id: string): Promise<Alert> {
-  return apiFetch<Alert>(`/api/v1/alerts/${id}/dismiss`, { method: "PATCH" });
+export async function dismissAlert(id: string): Promise<void> {
+  await apiFetch(`/api/v1/alerts/${id}/dismiss`, { method: "PATCH" });
 }
 
 // Entities
 export async function getEntities(type?: string): Promise<TrackedEntity[]> {
   const qs = type ? `?type=${type}` : "";
-  return apiFetch<TrackedEntity[]>(`/api/v1/entities${qs}`);
+  const res = await apiFetch<{ entities: TrackedEntity[] }>(`/api/v1/entities${qs}`);
+  return res.entities;
 }
 
 export async function addEntity(entity: {
   name: string;
-  entity_type: string;
-  aliases?: string[];
+  type: string;
 }): Promise<TrackedEntity> {
-  return apiFetch<TrackedEntity>("/api/v1/entities", {
+  const res = await apiFetch<{ entity: TrackedEntity }>("/api/v1/entities", {
     method: "POST",
     body: JSON.stringify(entity),
   });
+  return res.entity;
 }
 
 // Sources
 export async function getSourceStatus(): Promise<SourceStatus[]> {
-  return apiFetch<SourceStatus[]>("/api/v1/sources/status");
+  const res = await apiFetch<{ sources: SourceStatus[] }>("/api/v1/sources/status");
+  return res.sources;
 }

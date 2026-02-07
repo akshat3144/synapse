@@ -11,7 +11,10 @@ interface TopEntitiesProps {
 export function TopEntities({ data, loading }: TopEntitiesProps) {
   if (loading) return <CardSkeleton />;
 
-  const entities = data?.top_entities || [];
+  const entities = [
+    ...(data?.top_companies || []),
+    ...(data?.top_drugs || []),
+  ].sort((a, b) => b.count - a.count);
 
   return (
     <div className="glass-card p-5">
@@ -31,14 +34,14 @@ export function TopEntities({ data, loading }: TopEntitiesProps) {
             const maxCount = entities[0]?.count || 1;
             const pct = (item.count / maxCount) * 100;
             return (
-              <div key={item.entity} className="flex items-center gap-3">
+              <div key={item.name} className="flex items-center gap-3">
                 <span className="text-xs text-muted font-mono w-4">
                   {i + 1}
                 </span>
                 <div className="flex-1">
                   <div className="flex items-center justify-between mb-0.5">
                     <span className="text-xs text-foreground font-medium">
-                      {item.entity}
+                      {item.name}
                     </span>
                     <span className="text-[10px] text-muted font-mono">
                       {item.count}

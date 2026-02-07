@@ -8,9 +8,9 @@ import { SentimentBar } from "@/components/dashboard/sentiment-bar";
 import { TopEntities } from "@/components/dashboard/top-entities";
 import {
   Activity,
-  Calendar,
-  CalendarDays,
-  Gauge,
+  Bell,
+  Radio,
+  Timer,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -29,31 +29,31 @@ export default function DashboardPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          title="Total Events"
-          value={stats?.total_events ?? "—"}
-          subtitle="All-time captured events"
+          title="Events Today"
+          value={stats?.events_today ?? "—"}
+          subtitle="Captured in last 24h"
           icon={Activity}
           index={0}
         />
         <KpiCard
-          title="Today"
-          value={stats?.events_today ?? "—"}
-          subtitle="Events captured today"
-          icon={Calendar}
+          title="Active Alerts"
+          value={stats?.active_alerts ?? "—"}
+          subtitle="Requiring attention"
+          icon={Bell}
           index={1}
         />
         <KpiCard
-          title="This Week"
-          value={stats?.events_this_week ?? "—"}
-          subtitle="Rolling 7-day window"
-          icon={CalendarDays}
+          title="Sources Active"
+          value={stats?.sources_monitored ?? "—"}
+          subtitle="Data sources monitored"
+          icon={Radio}
           index={2}
         />
         <KpiCard
-          title="Avg Relevance"
-          value={stats ? `${(stats.avg_relevance * 100).toFixed(0)}%` : "—"}
-          subtitle="Mean relevance score"
-          icon={Gauge}
+          title="Response Time"
+          value={stats?.avg_response_time ?? "—"}
+          subtitle="Average polling cycle"
+          icon={Timer}
           index={3}
         />
       </div>
@@ -67,8 +67,8 @@ export default function DashboardPage() {
 
         {/* Right column */}
         <div className="space-y-6">
-          <CategoryBreakdown stats={stats} loading={statsLoading} />
-          <SentimentBar stats={stats} loading={statsLoading} />
+          <CategoryBreakdown data={trends} loading={trendsLoading} />
+          <SentimentBar data={trends} loading={trendsLoading} />
           <TopEntities data={trends} loading={trendsLoading} />
         </div>
       </div>

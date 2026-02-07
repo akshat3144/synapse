@@ -83,7 +83,7 @@ export default function AlertsPage() {
                           </span>
                         </div>
                         <p className="text-sm text-foreground">
-                          {alert.message}
+                          {alert.title}
                         </p>
                       </div>
                       <button
@@ -112,7 +112,7 @@ export default function AlertsPage() {
                     className="glass-card p-3 flex items-center gap-3"
                   >
                     <span className="text-xs text-muted line-through">
-                      {alert.message}
+                      {alert.title}
                     </span>
                     <span className="text-xs text-muted ml-auto">
                       {formatRelativeTime(alert.created_at)}

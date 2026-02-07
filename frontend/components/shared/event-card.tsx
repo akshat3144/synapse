@@ -53,10 +53,10 @@ export function EventCard({
           <div className="flex items-center gap-2 flex-wrap">
             {event.entities.slice(0, 3).map((e) => (
               <span
-                key={e}
+                key={e.name}
                 className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent font-medium"
               >
-                {e}
+                {e.name}
               </span>
             ))}
             {event.entities.length > 3 && (
