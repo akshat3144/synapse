@@ -53,7 +53,7 @@ export function useApiData<T>(
   return { data, loading, error, refetch, setData };
 }
 
-// Live events with WebSocket
+// Live events with WebSocket + auto-refresh every 30s
 export function useLiveEvents(initialLimit = 50) {
   const {
     data: events,
@@ -64,6 +64,7 @@ export function useLiveEvents(initialLimit = 50) {
   } = useApiData<Event[]>(
     () => api.getEvents({ limit: initialLimit }),
     [initialLimit],
+    30_000,
   );
 
   useEffect(() => {

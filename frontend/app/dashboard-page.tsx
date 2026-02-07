@@ -10,7 +10,7 @@ import {
   Activity,
   Bell,
   Radio,
-  Timer,
+  Users,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -50,10 +50,10 @@ export default function DashboardPage() {
           index={2}
         />
         <KpiCard
-          title="Response Time"
-          value={stats?.avg_response_time ?? "—"}
-          subtitle="Average polling cycle"
-          icon={Timer}
+          title="Entity Coverage"
+          value={stats?.entity_coverage ?? "—"}
+          subtitle="Unique companies & drugs tracked"
+          icon={Users}
           index={3}
         />
       </div>

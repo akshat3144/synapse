@@ -69,7 +69,7 @@ export interface Stats {
   events_today: number;
   active_alerts: number;
   sources_monitored: number;
-  avg_response_time: string;
+  entity_coverage: number;
   events_trend: number[];
 }
 
