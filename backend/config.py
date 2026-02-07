@@ -7,6 +7,10 @@ class Settings(BaseSettings):
     groq_api_key: str = ""
     news_api_key: str = ""
 
+    # Supabase
+    supabase_url: str = ""
+    supabase_key: str = ""
+
     # Server
     host: str = "0.0.0.0"
     port: int = 8000
