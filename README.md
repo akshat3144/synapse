@@ -1,21 +1,21 @@
-<p align="center">
-  <img src="frontend/public/file.svg" width="60" alt="Synapse Logo" />
-</p>
+<table align="center">
+  <tr>
+    <td><img src="frontend/public/logo.png" width="180" alt="Synapse Logo" /></td>
+    <td>
+      <h1>⚡ SYNAPSE</h1>
+      <h3>Always-On Market Intelligence Agentic System for Pharma</h3>
+      <em>Listens. Processes. Generates. — Always on. Always ahead.</em>
+    </td>
+  </tr>
+</table>
 
-<h1 align="center">⚡ SYNAPSE</h1>
-<h3 align="center">Always-On Market Intelligence Agentic System for Pharma</h3>
-
-<p align="center">
-  <em>Listens. Processes. Generates. — Always on. Always ahead.</em>
-</p>
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Track-3-cyan?style=flat-square" alt="Track 3" />
-  <img src="https://img.shields.io/badge/MediThon-2025-purple?style=flat-square" alt="MediThon 2025" />
-  <img src="https://img.shields.io/badge/FastAPI-backend-009688?style=flat-square&logo=fastapi" alt="FastAPI" />
-  <img src="https://img.shields.io/badge/Next.js_16-frontend-black?style=flat-square&logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/Groq-Llama_3.3_70B-orange?style=flat-square" alt="Groq" />
-  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License" />
+<p align="left">
+  <img src="https://img.shields.io/badge/Track-3-cyan?style=for-the-badge" alt="Track 3" />&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/MediThon-2025-purple?style=for-the-badge" alt="MediThon 2025" />&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/FastAPI-backend-009688?style=for-the-badge&logo=fastapi" alt="FastAPI" />&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Next.js_16-frontend-1a1a2e?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/Groq-Llama_3.3_70B-orange?style=for-the-badge" alt="Groq" />&nbsp;&nbsp;
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
 </p>
 
 ---
@@ -77,41 +77,41 @@ Synapse solves all four problems with a single autonomous system that:
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                        SYNAPSE ARCHITECTURE                        │
+│                        SYNAPSE ARCHITECTURE                         │
 ├─────────────────────────────────────────────────────────────────────┤
 │                                                                     │
-│  ┌───────────────────── DATA SOURCES ──────────────────────┐       │
-│  │  openFDA (Recalls + Adverse Events + Drug Labels/SPL)   │       │
-│  │  NewsAPI (Real-time pharma news)                         │       │
-│  │  ClinicalTrials.gov (Trial updates)                      │       │
-│  └──────────────────────┬──────────────────────────────────┘       │
+│  ┌───────────────────── DATA SOURCES ──────────────────────┐        │
+│  │  openFDA (Recalls + Adverse Events + Drug Labels/SPL)   │        │
+│  │  NewsAPI (Real-time pharma news)                        │        │
+│  │  ClinicalTrials.gov (Trial updates)                     │        │
+│  └──────────────────────┬──────────────────────────────────┘        │
 │                         │ Poll every 5-10 min                       │
-│  ┌──────────────────────▼──────────────────────────────────┐       │
-│  │              INGESTION LAYER (Services)                  │       │
-│  │  fda_monitor.py │ news_crawler.py │ clinical_trials.py  │       │
-│  │  label_monitor.py │ summarizer.py                       │       │
-│  └──────────────────────┬──────────────────────────────────┘       │
+│  ┌──────────────────────▼──────────────────────────────────┐        │
+│  │              INGESTION LAYER (Services)                 │        │
+│  │  fda_monitor.py │ news_crawler.py │ clinical_trials.py  │        │
+│  │  label_monitor.py │ summarizer.py                       │        │
+│  └──────────────────────┬──────────────────────────────────┘        │
 │                         │ Normalized Events                         │
-│  ┌──────────────────────▼──────────────────────────────────┐       │
-│  │             INTELLIGENCE LAYER (Agentic Core)            │       │
-│  │                                                          │       │
-│  │  ┌─────────────┐  ┌──────────────┐  ┌────────────────┐ │       │
-│  │  │   Signal     │  │   Brief      │  │   Agentic      │ │       │
-│  │  │   Clustering │─▶│   Generator  │─▶│   Scan Loop    │ │       │
-│  │  │              │  │   (Groq LLM) │  │   (Autonomous) │ │       │
-│  │  └─────────────┘  └──────────────┘  └────────────────┘ │       │
-│  └──────────────────────┬──────────────────────────────────┘       │
+│  ┌──────────────────────▼──────────────────────────────────┐        │
+│  │             INTELLIGENCE LAYER (Agentic Core)           │        │
+│  │                                                         │        │
+│  │  ┌─────────────┐  ┌──────────────┐  ┌────────────────┐  │        │
+│  │  │  Signal     │  │   Brief      │  │   Agentic      │  │        │
+│  │  │  Clustering │─▶│  Generator  │─▶│ Scan Loop    │  │        │
+│  │  │             │  │   (Groq LLM) │  │  (Autonomous)  │  │        │
+│  │  └─────────────┘  └──────────────┘  └────────────────┘  │        │
+│  └──────────────────────┬──────────────────────────────────┘        │
 │                         │                                           │
-│  ┌──────────────────────▼──────────────────────────────────┐       │
-│  │           API LAYER (FastAPI + WebSocket)                │       │
-│  │  /events │ /alerts │ /entities │ /briefs │ /clusters    │       │
-│  │  /trends │ /search │ /sources │ /ws/feed                │       │
-│  └──────────────────────┬──────────────────────────────────┘       │
+│  ┌──────────────────────▼──────────────────────────────────┐        │
+│  │           API LAYER (FastAPI + WebSocket)               │        │
+│  │  /events │ /alerts │ /entities │ /briefs │ /clusters    │        │
+│  │  /trends │ /search │ /sources │ /ws/feed                │        │
+│  └──────────────────────┬──────────────────────────────────┘        │
 │                         │                                           │
-│  ┌──────────────────────▼──────────────────────────────────┐       │
-│  │           FRONTEND (Next.js 16 + React 19)               │       │
-│  │  Dashboard │ Briefs │ Search │ Alerts │ Trends │ Entities│       │
-│  └─────────────────────────────────────────────────────────┘       │
+│  ┌──────────────────────▼──────────────────────────────────┐        │
+│  │           FRONTEND (Next.js 16 + React 19)              │        │
+│  │ Dashboard │ Briefs │ Search │ Alerts │ Trends │ Entities│        │
+│  └─────────────────────────────────────────────────────────┘        │
 │                                                                     │
 └─────────────────────────────────────────────────────────────────────┘
 ```
@@ -121,6 +121,7 @@ Synapse solves all four problems with a single autonomous system that:
 ## ✨ Key Features
 
 ### 🔴 Always-On Monitoring
+
 - **FDA Recall & Adverse Event Tracker** — Polls openFDA every 5 minutes for drug recalls, safety alerts, and adverse event reports
 - **Drug Label Monitor** — Watches FDA Structured Product Labeling (SPL) API for label updates (indications, boxed warnings, dosage changes)
 - **Pharma News Crawler** — Scans NewsAPI for breaking pharma news with smart event classification (approvals, launches, partnerships, lawsuits)
@@ -128,12 +129,14 @@ Synapse solves all four problems with a single autonomous system that:
 - **WebSocket Live Feed** — Real-time push of new events to the frontend as they arrive
 
 ### 🤖 Agentic Intelligence
+
 - **Signal Clustering** — Automatically groups related events by entity overlap (when Pfizer has a recall + a news mention + a trial update, they form one cluster)
 - **Severity Assignment** — Clusters are scored as Critical / High / Medium / Low based on signal count and event types
 - **Autonomous Brief Generation** — Every 10 minutes, the agentic loop scans for un-briefed clusters and generates marketing briefs without human intervention
 - **Deduplication** — Smart skip logic prevents re-briefing the same entity cluster within 12 hours
 
 ### 📝 Marketing Brief Generator
+
 - **LLM-Powered** — Uses Groq's Llama 3.3 70B Versatile model for high-quality, structured brief generation
 - **Six-Section Briefs** — Each brief includes:
   - **Executive Summary** — C-suite overview of what happened and why it matters
@@ -146,6 +149,7 @@ Synapse solves all four problems with a single autonomous system that:
 - **Fallback Generation** — If the LLM is unavailable, a rule-based brief is generated from signal analysis
 
 ### 📊 Analytics Dashboard
+
 - **KPI Cards** — Events today, active alerts, sources monitored, average response time
 - **Event Volume Trends** — Line chart showing event volume over past 7/14/30 days
 - **Sentiment Analysis** — Stacked bar chart of positive/negative/neutral sentiment over time
@@ -154,6 +158,7 @@ Synapse solves all four problems with a single autonomous system that:
 - **Live Intelligence Feed** — Scrollable, real-time feed of all incoming events
 
 ### 🔍 Additional Features
+
 - **Full-Text Search** — Search across all events with instant results
 - **Smart Alerts** — Rule-based alerting system with keyword matching, event type filters, and severity thresholds
 - **Entity Tracking** — Track 20+ pharma companies and drugs with mention counts and sentiment trends
@@ -164,38 +169,41 @@ Synapse solves all four problems with a single autonomous system that:
 ## 🛠 Tech Stack
 
 ### Backend
-| Technology | Purpose |
-|---|---|
-| **Python 3.12** | Core backend language |
-| **FastAPI 0.109** | High-performance async API framework |
-| **Groq SDK** | LLM inference via Llama 3.3 70B Versatile |
-| **httpx** | Async HTTP client for API polling |
-| **APScheduler** | Background job scheduling for always-on polling |
-| **Pydantic v2** | Data validation and serialization |
-| **WebSockets** | Real-time event broadcasting |
-| **uvicorn** | ASGI server |
+
+| Technology              | Purpose                                         |
+| ----------------------- | ----------------------------------------------- |
+| **Python 3.12**   | Core backend language                           |
+| **FastAPI 0.109** | High-performance async API framework            |
+| **Groq SDK**      | LLM inference via Llama 3.3 70B Versatile       |
+| **httpx**         | Async HTTP client for API polling               |
+| **APScheduler**   | Background job scheduling for always-on polling |
+| **Pydantic v2**   | Data validation and serialization               |
+| **WebSockets**    | Real-time event broadcasting                    |
+| **uvicorn**       | ASGI server                                     |
 
 ### Frontend
-| Technology | Purpose |
-|---|---|
-| **Next.js 16.1.6** | React framework (App Router) |
-| **React 19.2** | UI rendering |
-| **TypeScript 5** | Type-safe frontend code |
-| **Tailwind CSS v4** | Utility-first styling |
-| **Recharts** | Data visualization (charts) |
-| **Framer Motion** | Smooth animations |
-| **Lucide React** | Icon system |
-| **date-fns** | Date formatting |
+
+| Technology                | Purpose                      |
+| ------------------------- | ---------------------------- |
+| **Next.js 16.1.6**  | React framework (App Router) |
+| **React 19.2**      | UI rendering                 |
+| **TypeScript 5**    | Type-safe frontend code      |
+| **Tailwind CSS v4** | Utility-first styling        |
+| **Recharts**        | Data visualization (charts)  |
+| **Framer Motion**   | Smooth animations            |
+| **Lucide React**    | Icon system                  |
+| **date-fns**        | Date formatting              |
 
 ### External APIs
-| Source | API | Data |
-|---|---|---|
-| **openFDA** | `api.fda.gov/drug/enforcement` | Drug recalls, safety alerts |
-| **openFDA** | `api.fda.gov/drug/event` | Adverse event reports |
-| **openFDA** | `api.fda.gov/drug/label` | Drug labeling (SPL) changes |
-| **NewsAPI** | `newsapi.org/v2/everything` | Real-time pharma news |
-| **ClinicalTrials.gov** | `clinicaltrials.gov/api/v2/studies` | Clinical trial updates |
-| **Groq Cloud** | `api.groq.com` | LLM inference (Llama 3.3 70B) |
+
+| Source                       | API                                   | Data                          |
+| ---------------------------- | ------------------------------------- | ----------------------------- |
+| **openFDA**            | `api.fda.gov/drug/enforcement`      | Drug recalls, safety alerts   |
+| **openFDA**            | `api.fda.gov/drug/event`            | Adverse event reports         |
+| **openFDA**            | `api.fda.gov/drug/label`            | Drug labeling (SPL) changes   |
+| **NewsAPI**            | `newsapi.org/v2/everything`         | Real-time pharma news         |
+| **ClinicalTrials.gov** | `clinicaltrials.gov/api/v2/studies` | Clinical trial updates        |
+| **Groq Cloud**         | `api.groq.com`                      | LLM inference (Llama 3.3 70B) |
 
 ---
 
@@ -280,10 +288,13 @@ synapse/
 ## 📡 Data Sources
 
 ### 1. openFDA — Recalls & Adverse Events
+
 Polls `api.fda.gov/drug/enforcement.json` for drug recalls and safety field alerts. Each recall is classified by severity and mapped to tracked entities (Pfizer, Merck, etc.).
 
 ### 2. openFDA — Drug Labeling (SPL)
+
 Polls `api.fda.gov/drug/label.json` for Structured Product Labeling updates. Extracts key sections:
+
 - **Indications & Usage** — New or changed therapeutic indications
 - **Boxed Warnings** — Most serious safety warnings (Black Box)
 - **Warnings & Precautions** — Updated safety information
@@ -292,12 +303,15 @@ Polls `api.fda.gov/drug/label.json` for Structured Product Labeling updates. Ext
 Tracks 16 drugs: Ozempic, Humira, Keytruda, Dupixent, Metformin, Eliquis, Jardiance, Entresto, Paxlovid, Wegovy, and their generic names.
 
 ### 3. NewsAPI — Pharma News
+
 Searches for real-time pharma news using curated keywords (FDA approval, drug recall, clinical trial, pharma merger, biotech, etc.). Each article is:
+
 - **Classified** into 8 event types (approval, recall, launch, partnership, lawsuit, clinical_trial, label_change, news)
 - **Sentiment-analyzed** using keyword-based positive/negative detection
 - **Entity-extracted** against 18 companies and 16 drugs
 
 ### 4. ClinicalTrials.gov
+
 Polls the v2 API for clinical trial updates across therapeutic areas (oncology, diabetes, cardiology, immunology, neurology). Extracts trial phase, status, sponsor, and conditions.
 
 ---
@@ -307,6 +321,7 @@ Polls the v2 API for clinical trial updates across therapeutic areas (oncology, 
 This is the core differentiator. The agentic pipeline runs autonomously in three stages:
 
 ### Stage 1: Signal Clustering (`detect_signal_clusters`)
+
 ```
 Input:  All events from the last 24 hours
 Logic:  Group events by entity name overlap
@@ -315,14 +330,16 @@ Output: List of SignalClusters with severity scores
 ```
 
 **Severity Assignment:**
-| Condition | Severity |
-|---|---|
-| 5+ signals in cluster | CRITICAL |
-| 3+ signals or contains recall/lawsuit | HIGH |
-| 2+ event types | MEDIUM |
-| Default | LOW |
+
+| Condition                             | Severity |
+| ------------------------------------- | -------- |
+| 5+ signals in cluster                 | CRITICAL |
+| 3+ signals or contains recall/lawsuit | HIGH     |
+| 2+ event types                        | MEDIUM   |
+| Default                               | LOW      |
 
 ### Stage 2: Brief Generation (`generate_brief_from_cluster`)
+
 ```
 Input:  A SignalCluster + its associated Events
 Prompt: Structured system prompt with JSON output format
@@ -331,6 +348,7 @@ Output: MarketingBrief with 6 sections + metadata
 ```
 
 The LLM receives a structured event digest:
+
 ```
 [RECALL] Pfizer Voluntary Recall of Blood Pressure Drug
 Sentiment: negative | Source: fda | Relevance: 90%
@@ -345,6 +363,7 @@ Sentiment: positive | Source: news | Relevance: 85%
 And returns a structured brief with executive summary, competitive landscape, messaging recommendations, GTM implications, action items, and risk assessment.
 
 ### Stage 3: Agentic Scan Loop (`agentic_scan`)
+
 ```
 Trigger:  Every 10 minutes (via APScheduler)
 Logic:    1. Detect signal clusters
@@ -361,57 +380,62 @@ This is what makes Synapse truly **agentic** — it doesn't wait for a human to 
 ## 📖 API Reference
 
 ### Events
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/events` | List events (filterable by type, source, sentiment) |
-| `GET` | `/api/v1/events/{id}` | Get a specific event |
-| `GET` | `/api/v1/events/stats` | Dashboard statistics (events today, alerts, trends) |
-| `GET` | `/api/v1/search?q=` | Full-text search across all events |
-| `GET` | `/api/v1/trends?range=7d` | Trend data (event volume, sentiment, top entities) |
+
+| Method  | Endpoint                    | Description                                         |
+| ------- | --------------------------- | --------------------------------------------------- |
+| `GET` | `/api/v1/events`          | List events (filterable by type, source, sentiment) |
+| `GET` | `/api/v1/events/{id}`     | Get a specific event                                |
+| `GET` | `/api/v1/events/stats`    | Dashboard statistics (events today, alerts, trends) |
+| `GET` | `/api/v1/search?q=`       | Full-text search across all events                  |
+| `GET` | `/api/v1/trends?range=7d` | Trend data (event volume, sentiment, top entities)  |
 
 ### Alerts
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/alerts` | List active alerts |
-| `POST` | `/api/v1/alerts/rules` | Create an alert rule |
-| `PATCH` | `/api/v1/alerts/{id}/dismiss` | Dismiss an alert |
+
+| Method    | Endpoint                        | Description          |
+| --------- | ------------------------------- | -------------------- |
+| `GET`   | `/api/v1/alerts`              | List active alerts   |
+| `POST`  | `/api/v1/alerts/rules`        | Create an alert rule |
+| `PATCH` | `/api/v1/alerts/{id}/dismiss` | Dismiss an alert     |
 
 ### Entities
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/entities` | List tracked entities |
+
+| Method   | Endpoint             | Description               |
+| -------- | -------------------- | ------------------------- |
+| `GET`  | `/api/v1/entities` | List tracked entities     |
 | `POST` | `/api/v1/entities` | Add a new entity to track |
 
 ### Marketing Briefs (Agentic)
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/briefs` | List all generated marketing briefs |
-| `GET` | `/api/v1/briefs/{id}` | Get a specific brief |
+
+| Method   | Endpoint                    | Description                           |
+| -------- | --------------------------- | ------------------------------------- |
+| `GET`  | `/api/v1/briefs`          | List all generated marketing briefs   |
+| `GET`  | `/api/v1/briefs/{id}`     | Get a specific brief                  |
 | `POST` | `/api/v1/briefs/generate` | Manually generate a brief from events |
-| `POST` | `/api/v1/briefs/scan` | Manually trigger an agentic scan |
-| `GET` | `/api/v1/clusters` | List detected signal clusters |
+| `POST` | `/api/v1/briefs/scan`     | Manually trigger an agentic scan      |
+| `GET`  | `/api/v1/clusters`        | List detected signal clusters         |
 
 ### Sources & System
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/sources/status` | Data source connection status |
-| `GET` | `/` | Health check |
-| `GET` | `/health` | System health with event count |
-| `WS` | `/ws/feed` | WebSocket live event feed |
+
+| Method  | Endpoint                   | Description                    |
+| ------- | -------------------------- | ------------------------------ |
+| `GET` | `/api/v1/sources/status` | Data source connection status  |
+| `GET` | `/`                      | Health check                   |
+| `GET` | `/health`                | System health with event count |
+| `WS`  | `/ws/feed`               | WebSocket live event feed      |
 
 ---
 
 ## 🖥 Frontend Pages
 
-| Page | Route | Description |
-|---|---|---|
-| **Dashboard** | `/` | KPI cards, trend chart, sentiment analysis, category breakdown, top entities, live feed |
-| **Briefs** | `/briefs` | AI-generated marketing briefs with expandable cards, agentic scan trigger, signal clusters banner |
-| **Search** | `/search` | Full-text event search with instant results |
-| **Alerts** | `/alerts` | Alert list with dismiss, rule creation (keyword + event type + severity filter) |
-| **Trends** | `/trends` | Configurable trend analytics (7d/14d/30d), event volume, sentiment, top entities |
-| **Entities** | `/entities` | Tracked companies and drugs with sentiment and mention counts, add new entities |
-| **Settings** | `/settings` | System info, data source status, API endpoint reference |
+| Page                | Route         | Description                                                                                       |
+| ------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| **Dashboard** | `/`         | KPI cards, trend chart, sentiment analysis, category breakdown, top entities, live feed           |
+| **Briefs**    | `/briefs`   | AI-generated marketing briefs with expandable cards, agentic scan trigger, signal clusters banner |
+| **Search**    | `/search`   | Full-text event search with instant results                                                       |
+| **Alerts**    | `/alerts`   | Alert list with dismiss, rule creation (keyword + event type + severity filter)                   |
+| **Trends**    | `/trends`   | Configurable trend analytics (7d/14d/30d), event volume, sentiment, top entities                  |
+| **Entities**  | `/entities` | Tracked companies and drugs with sentiment and mention counts, add new entities                   |
+| **Settings**  | `/settings` | System info, data source status, API endpoint reference                                           |
 
 ---
 
@@ -465,12 +489,14 @@ npm install
 ### 4. Start the Application
 
 **Terminal 1 — Backend:**
+
 ```bash
 cd backend
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
 **Terminal 2 — Frontend:**
+
 ```bash
 cd frontend
 npm run dev
@@ -490,16 +516,16 @@ The backend will immediately start polling all data sources and the agentic scan
 
 All configuration is done via environment variables in `backend/.env`:
 
-| Variable | Default | Description |
-|---|---|---|
-| `GROQ_API_KEY` | — | Groq Cloud API key (required for LLM briefs) |
-| `NEWS_API_KEY` | — | NewsAPI.org key (required for news monitoring) |
-| `HOST` | `0.0.0.0` | Server bind address |
-| `PORT` | `8000` | Server port |
-| `DEBUG` | `true` | Debug mode |
-| `FDA_POLL_INTERVAL` | `300` | FDA polling interval (seconds) |
-| `NEWS_POLL_INTERVAL` | `300` | News polling interval (seconds) |
-| `CLINICAL_TRIALS_POLL_INTERVAL` | `600` | Clinical trials polling interval (seconds) |
+| Variable                          | Default     | Description                                    |
+| --------------------------------- | ----------- | ---------------------------------------------- |
+| `GROQ_API_KEY`                  | —          | Groq Cloud API key (required for LLM briefs)   |
+| `NEWS_API_KEY`                  | —          | NewsAPI.org key (required for news monitoring) |
+| `HOST`                          | `0.0.0.0` | Server bind address                            |
+| `PORT`                          | `8000`    | Server port                                    |
+| `DEBUG`                         | `true`    | Debug mode                                     |
+| `FDA_POLL_INTERVAL`             | `300`     | FDA polling interval (seconds)                 |
+| `NEWS_POLL_INTERVAL`            | `300`     | News polling interval (seconds)                |
+| `CLINICAL_TRIALS_POLL_INTERVAL` | `600`     | Clinical trials polling interval (seconds)     |
 
 The agentic scan interval is hardcoded at **600 seconds (10 minutes)** in `scheduler.py`.
 

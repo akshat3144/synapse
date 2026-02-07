@@ -18,6 +18,9 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Synapse — Market Intelligence",
   description: "Always-On Market Intelligence Agent for Pharma",
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -34,9 +37,7 @@ export default function RootLayout({
           <Sidebar />
           <div className="flex-1 flex flex-col overflow-hidden">
             <Header />
-            <main className="flex-1 overflow-y-auto p-6">
-              {children}
-            </main>
+            <main className="flex-1 overflow-y-auto p-6">{children}</main>
             <StatusBar />
           </div>
         </div>

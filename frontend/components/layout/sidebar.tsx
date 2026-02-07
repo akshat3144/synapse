@@ -39,9 +39,11 @@ export function Sidebar() {
     >
       {/* Logo */}
       <div className="h-14 flex items-center gap-2.5 px-4 border-b border-border">
-        <div className="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center shrink-0">
-          <Zap className="w-4.5 h-4.5 text-accent" />
-        </div>
+        <img
+          src="/logo.png"
+          alt="Synapse"
+          className="w-8 h-8 rounded-lg shrink-0"
+        />
         {!collapsed && (
           <span className="text-lg font-semibold tracking-tight text-foreground">
             Synapse
