@@ -51,9 +51,9 @@ export function EventCard({
 
           {/* Entities + relevance */}
           <div className="flex items-center gap-2 flex-wrap">
-            {event.entities.slice(0, 3).map((e) => (
+            {event.entities.slice(0, 3).map((e, idx) => (
               <span
-                key={e.name}
+                key={`${e.name}-${idx}`}
                 className="text-[10px] px-1.5 py-0.5 rounded bg-accent/10 text-accent font-medium"
               >
                 {e.name}
