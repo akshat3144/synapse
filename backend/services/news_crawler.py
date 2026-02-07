@@ -36,6 +36,8 @@ def _classify_event_type(title: str, description: str) -> EventType:
         return EventType.LAWSUIT
     elif any(w in text for w in ["trial", "phase", "clinical", "endpoint", "efficacy"]):
         return EventType.CLINICAL_TRIAL
+    elif any(w in text for w in ["label change", "label update", "labeling", "prescribing information", "new indication"]):
+        return EventType.LABEL_CHANGE
     return EventType.NEWS
 
 
