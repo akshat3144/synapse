@@ -315,7 +315,7 @@ async def agentic_scan():
             continue
 
         # Store the cluster
-        store.clusters.append(cluster)
+        store.add_cluster(cluster)
 
         # Generate the brief
         brief = await generate_brief_from_cluster(cluster)

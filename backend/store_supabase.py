@@ -423,7 +423,18 @@ class DataStore:
         if not self.sb:
             self._fallback.add_brief(brief)
             return
-        self._q("marketing_briefs").insert(_brief_to_row(brief)).execute()
+        row = _brief_to_row(brief)
+        # Clear cluster_id if the referenced cluster doesn't exist yet
+        if row.get("cluster_id"):
+            exists = self._q("signal_clusters").select("id").eq("id", row["cluster_id"]).execute().data
+            if not exists:
+                row["cluster_id"] = None
+        self._q("marketing_briefs").insert(row).execute()
+
+    @property
+    def briefs(self) -> List[MarketingBrief]:
+        """Return ALL briefs ordered newest-first."""
+        return self.get_briefs(limit=200)
 
     def get_briefs(self, limit: int = 20) -> List[MarketingBrief]:
         if not self.sb:
@@ -453,6 +464,21 @@ class DataStore:
             return self._fallback.clusters
         rows = self._q("signal_clusters").select("*").order("created_at", desc=True).execute().data
         return [self._row_to_cluster(r) for r in rows]
+
+    def add_cluster(self, cluster: SignalCluster):
+        """Persist a signal cluster."""
+        if not self.sb:
+            self._fallback.clusters.append(cluster)
+            return
+        self._q("signal_clusters").insert({
+            "id": cluster.id,
+            "theme": cluster.theme,
+            "event_ids": cluster.event_ids,
+            "entity_names": cluster.entity_names,
+            "signal_count": cluster.signal_count,
+            "severity": cluster.severity.value,
+            "created_at": cluster.created_at.isoformat(),
+        }).execute()
 
     @staticmethod
     def _row_to_cluster(row: dict) -> SignalCluster:

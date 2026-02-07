@@ -67,7 +67,7 @@ async def trigger_scan():
     return {
         "message": f"Agentic scan complete: {count} briefs generated",
         "briefs_generated": count,
-        "total_briefs": len(store.briefs),
+        "total_briefs": len(store.get_briefs()),
     }
 
 
