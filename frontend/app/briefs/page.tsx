@@ -32,7 +32,9 @@ export default function BriefsPage() {
   const router = useRouter();
   const [generating, setGenerating] = useState(false);
   const [scanning, setScanning] = useState(false);
-  const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
+  const [selectedClusterId, setSelectedClusterId] = useState<string | null>(
+    null,
+  );
   const [clustersExpanded, setClustersExpanded] = useState(false);
   const [showAllClusters, setShowAllClusters] = useState(false);
 
@@ -83,7 +85,7 @@ export default function BriefsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-foreground flex items-center gap-2">
             <Brain className="w-5 h-5 text-accent" />
@@ -126,7 +128,7 @@ export default function BriefsPage() {
       </div>
 
       {/* Framework Legend */}
-      <div className="glass-card p-3 flex items-center gap-6 text-[10px]">
+      <div className="glass-card p-3 flex flex-wrap items-center gap-3 sm:gap-6 text-[10px]">
         <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
           Frameworks
         </span>
@@ -176,12 +178,7 @@ export default function BriefsPage() {
             >
               <div className="flex gap-2 flex-wrap">
                 {clusters
-                  .slice(
-                    0,
-                    showAllClusters
-                      ? undefined
-                      : INITIAL_CLUSTER_COUNT,
-                  )
+                  .slice(0, showAllClusters ? undefined : INITIAL_CLUSTER_COUNT)
                   .map((cluster) => (
                     <button
                       key={cluster.id}
@@ -315,68 +312,70 @@ function BriefCard({
       className="glass-card overflow-hidden hover:border-accent/30 transition-colors cursor-pointer"
       onClick={onClick}
     >
-      <div className="p-4 flex items-center gap-3">
-        <div className="p-2 rounded-lg bg-accent/10 shrink-0">
-          <FileText className="w-4 h-4 text-accent" />
-        </div>
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-0.5">
-            <h3 className="text-sm font-medium text-foreground truncate">
-              {brief.title}
-            </h3>
-            {brief.trigger === "auto" && (
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-medium shrink-0">
-                AUTO
-              </span>
-            )}
+      <div className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          <div className="p-2 rounded-lg bg-accent/10 shrink-0">
+            <FileText className="w-4 h-4 text-accent" />
           </div>
-          <p className="text-xs text-muted line-clamp-1">
-            {sa?.what_happened || "Strategic analysis available"}
-          </p>
-
-          {/* Framework indicators */}
-          <div className="flex items-center gap-3 mt-2">
-            {brief.entity_names.length > 0 && (
-              <div className="flex gap-1">
-                {brief.entity_names.slice(0, 3).map((name) => (
-                  <span
-                    key={name}
-                    className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent font-medium"
-                  >
-                    {name}
-                  </span>
-                ))}
-                {brief.entity_names.length > 3 && (
-                  <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-surface text-muted">
-                    +{brief.entity_names.length - 3}
-                  </span>
-                )}
-              </div>
-            )}
-            <div className="flex items-center gap-1.5">
-              {hasSWOT && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-medium">
-                  SWOT
-                </span>
-              )}
-              {hasPorter && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-medium">
-                  PORTER
-                </span>
-              )}
-              {brief.action_priorities?.length > 0 && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-fuchsia-500/10 text-fuchsia-400 font-medium">
-                  {brief.action_priorities.length} Actions
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-0.5">
+              <h3 className="text-sm font-medium text-foreground truncate">
+                {brief.title}
+              </h3>
+              {brief.trigger === "auto" && (
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-400 font-medium shrink-0">
+                  AUTO
                 </span>
               )}
             </div>
+            <p className="text-xs text-muted line-clamp-1">
+              {sa?.what_happened || "Strategic analysis available"}
+            </p>
+
+            {/* Framework indicators */}
+            <div className="flex items-center gap-3 mt-2 flex-wrap">
+              {brief.entity_names.length > 0 && (
+                <div className="flex gap-1 flex-wrap">
+                  {brief.entity_names.slice(0, 3).map((name) => (
+                    <span
+                      key={name}
+                      className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/10 text-accent font-medium"
+                    >
+                      {name}
+                    </span>
+                  ))}
+                  {brief.entity_names.length > 3 && (
+                    <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-surface text-muted">
+                      +{brief.entity_names.length - 3}
+                    </span>
+                  )}
+                </div>
+              )}
+              <div className="flex items-center gap-1.5">
+                {hasSWOT && (
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-medium">
+                    SWOT
+                  </span>
+                )}
+                {hasPorter && (
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-400 font-medium">
+                    PORTER
+                  </span>
+                )}
+                {brief.action_priorities?.length > 0 && (
+                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-fuchsia-500/10 text-fuchsia-400 font-medium">
+                    {brief.action_priorities.length} Actions
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         </div>
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 flex-wrap sm:flex-nowrap">
           {sa?.window_of_action && (
             <span
               className={cn(
-                "text-[10px] px-2 py-0.5 rounded-lg border font-semibold uppercase hidden sm:inline-block",
+                "text-[10px] px-2 py-0.5 rounded-lg border font-semibold uppercase",
                 windowColor,
               )}
             >
@@ -397,7 +396,7 @@ function BriefCard({
           <span className="text-[10px] text-muted">
             {formatRelativeTime(brief.created_at)}
           </span>
-          <ArrowRight className="w-4 h-4 text-muted" />
+          <ArrowRight className="w-4 h-4 text-muted hidden sm:block" />
         </div>
       </div>
     </motion.div>

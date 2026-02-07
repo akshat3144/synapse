@@ -91,8 +91,8 @@ export default function BriefDetailPage() {
           Back to Briefs
         </button>
 
-        <div className="glass-card p-6">
-          <div className="flex items-start justify-between gap-4">
+        <div className="glass-card p-4 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <Brain className="w-5 h-5 text-accent" />
@@ -121,7 +121,7 @@ export default function BriefDetailPage() {
                 </div>
               )}
             </div>
-            <div className="flex flex-col items-end gap-2 shrink-0">
+            <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
               {sa?.window_of_action && (
                 <span
                   className={cn(
@@ -147,11 +147,7 @@ export default function BriefDetailPage() {
 
       {/* 1. Situation Analysis */}
       {sa && (sa.what_happened || sa.why_it_matters) && (
-        <Section
-          icon={Crosshair}
-          title="Situation Analysis"
-          index={0}
-        >
+        <Section icon={Crosshair} title="Situation Analysis" index={0}>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <InfoCard
               label="What Happened"
@@ -293,7 +289,11 @@ export default function BriefDetailPage() {
 
       {/* 3C. Integrated Strategic Insights */}
       {sf?.integrated_strategic_insights && (
-        <Section icon={Lightbulb} title="Integrated Strategic Insights" index={4}>
+        <Section
+          icon={Lightbulb}
+          title="Integrated Strategic Insights"
+          index={4}
+        >
           <p className="text-xs text-muted leading-relaxed">
             {sf.integrated_strategic_insights}
           </p>
@@ -352,16 +352,14 @@ export default function BriefDetailPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.5 }}
-        className="glass-card p-4 flex items-center justify-between text-[10px] text-muted"
+        className="glass-card p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] text-muted"
       >
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2 sm:gap-4 flex-wrap">
           <span className="font-mono">
             {brief.source_event_ids.length} source signals
           </span>
           <span className="capitalize">Horizon: {brief.time_horizon}</span>
-          <span className="capitalize">
-            Area: {brief.therapeutic_area}
-          </span>
+          <span className="capitalize">Area: {brief.therapeutic_area}</span>
         </div>
         <span className="font-mono">ID: {brief.id}</span>
       </motion.div>
@@ -387,7 +385,7 @@ function Section({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.05 * index }}
-      className="glass-card p-5"
+      className="glass-card p-4 sm:p-5"
     >
       <div className="flex items-center gap-2 mb-4">
         <Icon className="w-4 h-4 text-accent" />
@@ -431,10 +429,7 @@ function InfoCard({
 
   return (
     <div
-      className={cn(
-        "p-3.5 rounded-lg border",
-        colors[accent] || colors.cyan,
-      )}
+      className={cn("p-3.5 rounded-lg border", colors[accent] || colors.cyan)}
     >
       <span
         className={cn(
@@ -460,7 +455,10 @@ function SWOTQuadrant({
   entries: SWOTEntry[];
   color: string;
 }) {
-  const colors: Record<string, { bg: string; border: string; text: string; dot: string }> = {
+  const colors: Record<
+    string,
+    { bg: string; border: string; text: string; dot: string }
+  > = {
     emerald: {
       bg: "bg-emerald-500/5",
       border: "border-emerald-500/20",
@@ -493,7 +491,9 @@ function SWOTQuadrant({
     <div className={cn("p-4 rounded-lg border", c.bg, c.border)}>
       <div className="flex items-center gap-2 mb-3">
         <Icon className={cn("w-3.5 h-3.5", c.text)} />
-        <span className={cn("text-xs font-bold uppercase tracking-wider", c.text)}>
+        <span
+          className={cn("text-xs font-bold uppercase tracking-wider", c.text)}
+        >
           {title}
         </span>
         <span className="text-[10px] text-muted font-mono">
@@ -504,26 +504,37 @@ function SWOTQuadrant({
         {entries.map((entry, i) => (
           <div key={i} className="space-y-1">
             <div className="flex items-start gap-2">
-              <span className={cn("w-1.5 h-1.5 rounded-full mt-1.5 shrink-0", c.dot)} />
+              <span
+                className={cn(
+                  "w-1.5 h-1.5 rounded-full mt-1.5 shrink-0",
+                  c.dot,
+                )}
+              />
               <span className="text-xs font-medium text-foreground">
                 {entry.factor}
               </span>
             </div>
             {entry.strategic_relevance && (
               <p className="text-[10px] text-muted pl-3.5 leading-relaxed">
-                <span className="font-semibold text-foreground/70">Relevance:</span>{" "}
+                <span className="font-semibold text-foreground/70">
+                  Relevance:
+                </span>{" "}
                 {entry.strategic_relevance}
               </p>
             )}
             {entry.competitive_implication && (
               <p className="text-[10px] text-muted pl-3.5 leading-relaxed">
-                <span className="font-semibold text-foreground/70">Implication:</span>{" "}
+                <span className="font-semibold text-foreground/70">
+                  Implication:
+                </span>{" "}
                 {entry.competitive_implication}
               </p>
             )}
             {entry.strategic_response && (
               <p className="text-[10px] text-muted pl-3.5 leading-relaxed">
-                <span className="font-semibold text-foreground/70">Response:</span>{" "}
+                <span className="font-semibold text-foreground/70">
+                  Response:
+                </span>{" "}
                 {entry.strategic_response}
               </p>
             )}
@@ -570,7 +581,10 @@ function PorterForceCard({
       {force.core_drivers && force.core_drivers.length > 0 && (
         <div className="space-y-1 mb-3">
           {force.core_drivers.map((driver, i) => (
-            <div key={i} className="flex items-start gap-2 text-[10px] text-muted">
+            <div
+              key={i}
+              className="flex items-start gap-2 text-[10px] text-muted"
+            >
               <span className="w-1 h-1 rounded-full bg-muted mt-1.5 shrink-0" />
               <span>{driver}</span>
             </div>
@@ -604,7 +618,9 @@ function TargetAudienceCard({ audience }: { audience: TargetAudience }) {
   return (
     <div className="p-3.5 rounded-lg border border-border bg-surface/50">
       <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-medium text-foreground">{audience.who}</span>
+        <span className="text-xs font-medium text-foreground">
+          {audience.who}
+        </span>
         {audience.strategic_intent && (
           <span
             className={cn(
@@ -671,16 +687,43 @@ function ActionPriorityRow({
 /* ─── GTM Phase-wise Section ─── */
 
 const GTM_TABS = [
-  { key: "immediate_actions", label: "Immediate", sublabel: "0-30 days", color: "text-red-400 border-red-500" },
-  { key: "short_term_plan", label: "Short-Term", sublabel: "1-6 months", color: "text-pink-400 border-pink-500" },
-  { key: "long_term_plan", label: "Long-Term", sublabel: "6-18 months", color: "text-emerald-400 border-emerald-500" },
+  {
+    key: "immediate_actions",
+    label: "Immediate",
+    sublabel: "0-30 days",
+    color: "text-red-400 border-red-500",
+  },
+  {
+    key: "short_term_plan",
+    label: "Short-Term",
+    sublabel: "1-6 months",
+    color: "text-pink-400 border-pink-500",
+  },
+  {
+    key: "long_term_plan",
+    label: "Long-Term",
+    sublabel: "6-18 months",
+    color: "text-emerald-400 border-emerald-500",
+  },
 ] as const;
 
-const GTM_FIELDS: { key: keyof GTMPhase; label: string; icon: React.ElementType }[] = [
+const GTM_FIELDS: {
+  key: keyof GTMPhase;
+  label: string;
+  icon: React.ElementType;
+}[] = [
   { key: "market_access", label: "Market Access", icon: Shield },
   { key: "prescriber_strategy", label: "Prescriber Strategy", icon: Users },
-  { key: "channel_distribution", label: "Channel & Distribution", icon: Layers },
-  { key: "competitive_positioning", label: "Competitive Positioning", icon: Swords },
+  {
+    key: "channel_distribution",
+    label: "Channel & Distribution",
+    icon: Layers,
+  },
+  {
+    key: "competitive_positioning",
+    label: "Competitive Positioning",
+    icon: Swords,
+  },
   { key: "patient_impact", label: "Patient Impact", icon: Target },
 ];
 
@@ -688,11 +731,21 @@ function GTMSection({ gtm: rawGtm }: { gtm: GTMImplications | string }) {
   const [activeTab, setActiveTab] = useState<string>("immediate_actions");
 
   // Parse if backend returned a JSON string
-  const gtm: GTMImplications = typeof rawGtm === "string"
-    ? (() => {
-        try { return JSON.parse(rawGtm) as GTMImplications; } catch { return { immediate_actions: {} as GTMPhase, short_term_plan: {} as GTMPhase, long_term_plan: {} as GTMPhase, overall_gtm_assessment: rawGtm } as GTMImplications; }
-      })()
-    : rawGtm;
+  const gtm: GTMImplications =
+    typeof rawGtm === "string"
+      ? (() => {
+          try {
+            return JSON.parse(rawGtm) as GTMImplications;
+          } catch {
+            return {
+              immediate_actions: {} as GTMPhase,
+              short_term_plan: {} as GTMPhase,
+              long_term_plan: {} as GTMPhase,
+              overall_gtm_assessment: rawGtm,
+            } as GTMImplications;
+          }
+        })()
+      : rawGtm;
 
   const phases: Record<string, GTMPhase | undefined> = {
     immediate_actions: gtm.immediate_actions,
@@ -704,8 +757,16 @@ function GTMSection({ gtm: rawGtm }: { gtm: GTMImplications | string }) {
 
   // Check if any phase has actual content
   const phaseHasContent = (p: GTMPhase | undefined) =>
-    p && (p.market_access || p.prescriber_strategy || p.channel_distribution || p.competitive_positioning || p.patient_impact);
-  const hasStructuredData = phaseHasContent(gtm.immediate_actions) || phaseHasContent(gtm.short_term_plan) || phaseHasContent(gtm.long_term_plan);
+    p &&
+    (p.market_access ||
+      p.prescriber_strategy ||
+      p.channel_distribution ||
+      p.competitive_positioning ||
+      p.patient_impact);
+  const hasStructuredData =
+    phaseHasContent(gtm.immediate_actions) ||
+    phaseHasContent(gtm.short_term_plan) ||
+    phaseHasContent(gtm.long_term_plan);
 
   if (!hasStructuredData && gtm.overall_gtm_assessment) {
     return (

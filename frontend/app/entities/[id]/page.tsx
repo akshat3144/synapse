@@ -76,14 +76,29 @@ export default function EntityAnalysisPage() {
     );
   }
 
-  const { entity, total_events, sentiment_breakdown, event_type_breakdown, source_breakdown, timeline, related_entities, recent_events } = analysis;
+  const {
+    entity,
+    total_events,
+    sentiment_breakdown,
+    event_type_breakdown,
+    source_breakdown,
+    timeline,
+    related_entities,
+    recent_events,
+  } = analysis;
   const EntityIcon = TYPE_ICONS[entity.type] || Building2;
 
-  const sentimentTotal = sentiment_breakdown.positive + sentiment_breakdown.negative + sentiment_breakdown.neutral;
-  const sentimentPct = (val: number) => sentimentTotal > 0 ? Math.round((val / sentimentTotal) * 100) : 0;
+  const sentimentTotal =
+    sentiment_breakdown.positive +
+    sentiment_breakdown.negative +
+    sentiment_breakdown.neutral;
+  const sentimentPct = (val: number) =>
+    sentimentTotal > 0 ? Math.round((val / sentimentTotal) * 100) : 0;
 
   // Dominant sentiment
-  const dominantSentiment = Object.entries(sentiment_breakdown).sort((a, b) => b[1] - a[1])[0];
+  const dominantSentiment = Object.entries(sentiment_breakdown).sort(
+    (a, b) => b[1] - a[1],
+  )[0];
 
   return (
     <motion.div
@@ -102,14 +117,14 @@ export default function EntityAnalysisPage() {
       </button>
 
       {/* Entity header */}
-      <div className="glass-card p-6">
-        <div className="flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-accent/10">
+      <div className="glass-card p-4 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+          <div className="p-3 rounded-xl bg-accent/10 shrink-0 w-fit">
             <EntityIcon className="w-6 h-6 text-accent" />
           </div>
           <div className="flex-1">
             <h1 className="text-xl font-bold text-foreground">{entity.name}</h1>
-            <div className="flex items-center gap-3 mt-1">
+            <div className="flex items-center gap-3 mt-1 flex-wrap">
               <span className="text-xs text-muted capitalize px-2 py-0.5 rounded-full bg-surface border border-border">
                 {entity.type}
               </span>
@@ -121,9 +136,13 @@ export default function EntityAnalysisPage() {
               )}
             </div>
           </div>
-          <div className="text-right">
-            <div className="text-2xl font-bold text-foreground font-mono">{total_events}</div>
-            <div className="text-[10px] text-muted uppercase tracking-wider">Total Events</div>
+          <div className="sm:text-right">
+            <div className="text-2xl font-bold text-foreground font-mono">
+              {total_events}
+            </div>
+            <div className="text-[10px] text-muted uppercase tracking-wider">
+              Total Events
+            </div>
           </div>
         </div>
       </div>
@@ -171,19 +190,43 @@ export default function EntityAnalysisPage() {
             <>
               <div className="flex rounded-full overflow-hidden h-3 mb-3">
                 {sentiment_breakdown.positive > 0 && (
-                  <div className="bg-emerald-500 transition-all" style={{ width: `${sentimentPct(sentiment_breakdown.positive)}%` }} />
+                  <div
+                    className="bg-emerald-500 transition-all"
+                    style={{
+                      width: `${sentimentPct(sentiment_breakdown.positive)}%`,
+                    }}
+                  />
                 )}
                 {sentiment_breakdown.neutral > 0 && (
-                  <div className="bg-zinc-500 transition-all" style={{ width: `${sentimentPct(sentiment_breakdown.neutral)}%` }} />
+                  <div
+                    className="bg-zinc-500 transition-all"
+                    style={{
+                      width: `${sentimentPct(sentiment_breakdown.neutral)}%`,
+                    }}
+                  />
                 )}
                 {sentiment_breakdown.negative > 0 && (
-                  <div className="bg-red-500 transition-all" style={{ width: `${sentimentPct(sentiment_breakdown.negative)}%` }} />
+                  <div
+                    className="bg-red-500 transition-all"
+                    style={{
+                      width: `${sentimentPct(sentiment_breakdown.negative)}%`,
+                    }}
+                  />
                 )}
               </div>
-              <div className="flex items-center gap-4 text-xs text-muted">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-500" /> Positive {sentimentPct(sentiment_breakdown.positive)}%</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-zinc-500" /> Neutral {sentimentPct(sentiment_breakdown.neutral)}%</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-red-500" /> Negative {sentimentPct(sentiment_breakdown.negative)}%</span>
+              <div className="flex items-center gap-2 sm:gap-4 text-xs text-muted flex-wrap">
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />{" "}
+                  Positive {sentimentPct(sentiment_breakdown.positive)}%
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-zinc-500" /> Neutral{" "}
+                  {sentimentPct(sentiment_breakdown.neutral)}%
+                </span>
+                <span className="flex items-center gap-1">
+                  <span className="w-2 h-2 rounded-full bg-red-500" /> Negative{" "}
+                  {sentimentPct(sentiment_breakdown.negative)}%
+                </span>
               </div>
             </>
           ) : (
@@ -202,14 +245,24 @@ export default function EntityAnalysisPage() {
               {Object.entries(event_type_breakdown)
                 .sort((a, b) => b[1] - a[1])
                 .map(([type, count]) => {
-                  const pct = total_events > 0 ? Math.round((count / total_events) * 100) : 0;
+                  const pct =
+                    total_events > 0
+                      ? Math.round((count / total_events) * 100)
+                      : 0;
                   return (
                     <div key={type} className="flex items-center gap-2.5">
-                      <span className="text-xs text-foreground capitalize w-28 truncate">{type.replace("_", " ")}</span>
+                      <span className="text-xs text-foreground capitalize w-28 truncate">
+                        {type.replace("_", " ")}
+                      </span>
                       <div className="flex-1 h-2 rounded-full bg-surface overflow-hidden">
-                        <div className="h-full rounded-full bg-accent/60 transition-all" style={{ width: `${pct}%` }} />
+                        <div
+                          className="h-full rounded-full bg-accent/60 transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
-                      <span className="text-[10px] text-muted font-mono w-10 text-right">{count}</span>
+                      <span className="text-[10px] text-muted font-mono w-10 text-right">
+                        {count}
+                      </span>
                     </div>
                   );
                 })}
@@ -232,7 +285,10 @@ export default function EntityAnalysisPage() {
               const maxCount = Math.max(...timeline.map((p) => p.count));
               const height = maxCount > 0 ? (point.count / maxCount) * 100 : 0;
               return (
-                <div key={point.date} className="flex-1 flex flex-col items-center gap-1 group relative">
+                <div
+                  key={point.date}
+                  className="flex-1 flex flex-col items-center gap-1 group relative"
+                >
                   <div
                     className="w-full bg-accent/40 rounded-t hover:bg-accent/70 transition-colors min-h-[2px]"
                     style={{ height: `${Math.max(height, 2)}%` }}
@@ -262,9 +318,14 @@ export default function EntityAnalysisPage() {
           {related_entities.length > 0 ? (
             <div className="space-y-2">
               {related_entities.map((re) => (
-                <div key={re.name} className="flex items-center justify-between py-1.5 border-b border-border/50 last:border-0">
+                <div
+                  key={re.name}
+                  className="flex items-center justify-between py-1.5 border-b border-border/50 last:border-0"
+                >
                   <span className="text-sm text-foreground">{re.name}</span>
-                  <span className="text-xs text-muted font-mono">{re.count} co-occurrences</span>
+                  <span className="text-xs text-muted font-mono">
+                    {re.count} co-occurrences
+                  </span>
                 </div>
               ))}
             </div>
@@ -284,14 +345,24 @@ export default function EntityAnalysisPage() {
               {Object.entries(source_breakdown)
                 .sort((a, b) => b[1] - a[1])
                 .map(([src, count]) => {
-                  const pct = total_events > 0 ? Math.round((count / total_events) * 100) : 0;
+                  const pct =
+                    total_events > 0
+                      ? Math.round((count / total_events) * 100)
+                      : 0;
                   return (
                     <div key={src} className="flex items-center gap-2.5">
-                      <span className="text-xs text-foreground uppercase w-24 truncate">{src.replace("_", " ")}</span>
+                      <span className="text-xs text-foreground uppercase w-24 truncate">
+                        {src.replace("_", " ")}
+                      </span>
                       <div className="flex-1 h-2 rounded-full bg-surface overflow-hidden">
-                        <div className="h-full rounded-full bg-pink-500/50 transition-all" style={{ width: `${pct}%` }} />
+                        <div
+                          className="h-full rounded-full bg-pink-500/50 transition-all"
+                          style={{ width: `${pct}%` }}
+                        />
                       </div>
-                      <span className="text-[10px] text-muted font-mono w-10 text-right">{count}</span>
+                      <span className="text-[10px] text-muted font-mono w-10 text-right">
+                        {count}
+                      </span>
                     </div>
                   );
                 })}
@@ -313,17 +384,21 @@ export default function EntityAnalysisPage() {
               <Link
                 key={event.id}
                 href={`/events/${event.id}`}
-                className="flex items-start gap-3 p-3 rounded-lg bg-surface/50 hover:bg-surface border border-transparent hover:border-border transition-all group"
+                className="flex items-start gap-3 p-2.5 sm:p-3 rounded-lg bg-surface/50 hover:bg-surface border border-transparent hover:border-border transition-all group"
               >
                 <div className="flex-1 min-w-0">
                   <h3 className="text-sm text-foreground group-hover:text-accent transition-colors line-clamp-1">
                     {event.title}
                   </h3>
-                  <p className="text-xs text-muted line-clamp-1 mt-0.5">{event.summary}</p>
-                  <div className="flex items-center gap-2 mt-1.5">
+                  <p className="text-xs text-muted line-clamp-1 mt-0.5">
+                    {event.summary}
+                  </p>
+                  <div className="flex items-center gap-2 mt-1.5 flex-wrap">
                     <EventTypeBadge type={event.event_type} />
                     <SentimentBadge sentiment={event.sentiment} />
-                    <span className="text-[10px] text-muted">{formatRelativeTime(event.created_at)}</span>
+                    <span className="text-[10px] text-muted">
+                      {formatRelativeTime(event.created_at)}
+                    </span>
                   </div>
                 </div>
                 <ExternalLink className="w-3.5 h-3.5 text-muted opacity-0 group-hover:opacity-100 transition-opacity mt-1 flex-shrink-0" />
@@ -353,10 +428,14 @@ function KpiCard({
     <div className="glass-card p-4">
       <div className="flex items-center gap-2 mb-2">
         <Icon className={cn("w-4 h-4", color)} />
-        <span className="text-[10px] text-muted uppercase tracking-wider">{label}</span>
+        <span className="text-[10px] text-muted uppercase tracking-wider">
+          {label}
+        </span>
       </div>
       <div className="flex items-baseline gap-1.5">
-        <span className={cn("text-xl font-bold font-mono", color)}>{value}</span>
+        <span className={cn("text-xl font-bold font-mono", color)}>
+          {value}
+        </span>
         {pct !== undefined && (
           <span className="text-xs text-muted">{pct}%</span>
         )}

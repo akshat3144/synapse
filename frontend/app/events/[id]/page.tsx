@@ -79,7 +79,9 @@ export default function EventDetailPage() {
 
   // FDA JSON link: prefer _api_url from raw_data, then event.url if it's an API link
   const rawApiUrl = isFdaSource
-    ? ((event.raw_data as Record<string, unknown> | null)?._api_url as string | undefined)
+    ? ((event.raw_data as Record<string, unknown> | null)?._api_url as
+        | string
+        | undefined)
     : undefined;
   const fdaJsonUrl = isFdaSource
     ? rawApiUrl ||
@@ -104,7 +106,7 @@ export default function EventDetailPage() {
       </button>
 
       {/* Main card */}
-      <div className="glass-card p-6 space-y-5">
+      <div className="glass-card p-4 sm:p-6 space-y-5">
         {/* Badges row */}
         <div className="flex items-center gap-2 flex-wrap">
           <EventTypeBadge type={event.event_type} />
@@ -118,7 +120,7 @@ export default function EventDetailPage() {
         </h1>
 
         {/* Meta row */}
-        <div className="flex items-center gap-4 text-xs text-muted flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-4 text-xs text-muted flex-wrap">
           <span className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
             {formatRelativeTime(event.created_at)}
@@ -205,35 +207,38 @@ export default function EventDetailPage() {
 
       {/* FDA Detail Card — rich extracted info from raw_data for FDA events */}
       {isFdaSource && event.raw_data && (
-        <FdaDetailCard eventType={event.event_type} rawData={event.raw_data as Record<string, unknown>} />
+        <FdaDetailCard
+          eventType={event.event_type}
+          rawData={event.raw_data as Record<string, unknown>}
+        />
       )}
 
       {/* Raw data card — only for non-FDA sources */}
       {!isFdaSource &&
         event.raw_data &&
         Object.keys(event.raw_data).length > 0 && (
-        <div className="glass-card overflow-hidden">
-          <button
-            onClick={() => setRawExpanded(!rawExpanded)}
-            className="w-full flex items-center justify-between p-4 hover:bg-surface-hover transition-colors"
-          >
-            <h2 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
-              <Database className="w-3.5 h-3.5" />
-              Raw Data
-            </h2>
-            {rawExpanded ? (
-              <ChevronDown className="w-4 h-4 text-muted" />
-            ) : (
-              <ChevronRight className="w-4 h-4 text-muted" />
+          <div className="glass-card overflow-hidden">
+            <button
+              onClick={() => setRawExpanded(!rawExpanded)}
+              className="w-full flex items-center justify-between p-4 hover:bg-surface-hover transition-colors"
+            >
+              <h2 className="text-xs font-semibold text-muted uppercase tracking-wider flex items-center gap-1.5">
+                <Database className="w-3.5 h-3.5" />
+                Raw Data
+              </h2>
+              {rawExpanded ? (
+                <ChevronDown className="w-4 h-4 text-muted" />
+              ) : (
+                <ChevronRight className="w-4 h-4 text-muted" />
+              )}
+            </button>
+            {rawExpanded && (
+              <div className="p-4 pt-0 border-t border-border">
+                <RawDataViewer data={event.raw_data} />
+              </div>
             )}
-          </button>
-          {rawExpanded && (
-            <div className="p-4 pt-0 border-t border-border">
-              <RawDataViewer data={event.raw_data} />
-            </div>
-          )}
-        </div>
-      )}
+          </div>
+        )}
 
       {/* Event ID footer */}
       <p className="text-[10px] text-muted/50 font-mono text-center">
@@ -270,15 +275,27 @@ function FdaDetailCard({
   return null;
 }
 
-function DetailRow({ label, value, icon }: { label: string; value: string; icon?: React.ReactNode }) {
+function DetailRow({
+  label,
+  value,
+  icon,
+}: {
+  label: string;
+  value: string;
+  icon?: React.ReactNode;
+}) {
   if (!value) return null;
   return (
-    <div className="flex gap-3 py-1.5">
-      <div className="flex items-start gap-1.5 text-muted shrink-0 w-36">
+    <div className="flex flex-col sm:flex-row gap-1 sm:gap-3 py-1.5">
+      <div className="flex items-start gap-1.5 text-muted shrink-0 sm:w-36">
         {icon}
-        <span className="text-xs font-medium uppercase tracking-wide">{label}</span>
+        <span className="text-xs font-medium uppercase tracking-wide">
+          {label}
+        </span>
       </div>
-      <span className="text-sm text-foreground/90 leading-relaxed">{value}</span>
+      <span className="text-sm text-foreground/90 leading-relaxed break-words">
+        {value}
+      </span>
     </div>
   );
 }
@@ -310,14 +327,38 @@ function FdaRecallDetail({ data }: { data: Record<string, unknown> }) {
         FDA Recall Details
       </h2>
       <div className="divide-y divide-border/30">
-        <DetailRow label="Recall #" value={recallNumber} icon={<FileText className="w-3.5 h-3.5" />} />
-        <DetailRow label="Classification" value={classification} icon={<AlertTriangle className="w-3.5 h-3.5" />} />
+        <DetailRow
+          label="Recall #"
+          value={recallNumber}
+          icon={<FileText className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Classification"
+          value={classification}
+          icon={<AlertTriangle className="w-3.5 h-3.5" />}
+        />
         <DetailRow label="Status" value={status} />
-        <DetailRow label="Product" value={product} icon={<Pill className="w-3.5 h-3.5" />} />
+        <DetailRow
+          label="Product"
+          value={product}
+          icon={<Pill className="w-3.5 h-3.5" />}
+        />
         <DetailRow label="Reason" value={reason} />
-        <DetailRow label="Recalling Firm" value={firm} icon={<Building2 className="w-3.5 h-3.5" />} />
-        <DetailRow label="Location" value={[city, state].filter(Boolean).join(", ")} icon={<MapPin className="w-3.5 h-3.5" />} />
-        <DetailRow label="Initiation Date" value={formattedDate} icon={<Clock className="w-3.5 h-3.5" />} />
+        <DetailRow
+          label="Recalling Firm"
+          value={firm}
+          icon={<Building2 className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Location"
+          value={[city, state].filter(Boolean).join(", ")}
+          icon={<MapPin className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Initiation Date"
+          value={formattedDate}
+          icon={<Clock className="w-3.5 h-3.5" />}
+        />
         <DetailRow label="Type" value={voluntary} />
         <DetailRow label="Distribution" value={distribution} />
         <DetailRow label="Lot / Code Info" value={codeInfo} />
@@ -335,9 +376,11 @@ function FdaAdverseEventDetail({ data }: { data: Record<string, unknown> }) {
   const safetyReportId = (data.safetyreportid as string) || "";
   const receiveDate = (data.receivedate as string) || "";
   const senderOrg =
-    ((data.sender as Record<string, unknown>)?.senderorganization as string) || "";
+    ((data.sender as Record<string, unknown>)?.senderorganization as string) ||
+    "";
   const narrative =
-    ((patient.summary as Record<string, unknown>)?.narrativeincludeclinical as string) || "";
+    ((patient.summary as Record<string, unknown>)
+      ?.narrativeincludeclinical as string) || "";
   const age = (patient.patientonsetage as string) || "";
   const sexCode = String(patient.patientsex || "");
   const sex = sexCode === "1" ? "Male" : sexCode === "2" ? "Female" : "";
@@ -364,11 +407,30 @@ function FdaAdverseEventDetail({ data }: { data: Record<string, unknown> }) {
       </h2>
 
       <div className="divide-y divide-border/30">
-        <DetailRow label="Report ID" value={safetyReportId} icon={<FileText className="w-3.5 h-3.5" />} />
-        <DetailRow label="Serious" value={serious ? "Yes" : "No"} icon={<AlertTriangle className="w-3.5 h-3.5" />} />
-        <DetailRow label="Received" value={formattedDate} icon={<Clock className="w-3.5 h-3.5" />} />
-        <DetailRow label="Patient" value={[sex, age ? `Age ${age}` : ""].filter(Boolean).join(", ")} />
-        <DetailRow label="Reported By" value={senderOrg} icon={<Building2 className="w-3.5 h-3.5" />} />
+        <DetailRow
+          label="Report ID"
+          value={safetyReportId}
+          icon={<FileText className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Serious"
+          value={serious ? "Yes" : "No"}
+          icon={<AlertTriangle className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Received"
+          value={formattedDate}
+          icon={<Clock className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Patient"
+          value={[sex, age ? `Age ${age}` : ""].filter(Boolean).join(", ")}
+        />
+        <DetailRow
+          label="Reported By"
+          value={senderOrg}
+          icon={<Building2 className="w-3.5 h-3.5" />}
+        />
       </div>
 
       {/* Drugs */}
@@ -382,18 +444,26 @@ function FdaAdverseEventDetail({ data }: { data: Record<string, unknown> }) {
             {drugs.slice(0, 5).map((drug, idx) => {
               const openfda = (drug.openfda as Record<string, unknown>) || {};
               const brand = ((openfda.brand_name as string[]) || [])[0] || "";
-              const generic = ((openfda.generic_name as string[]) || [])[0] || "";
+              const generic =
+                ((openfda.generic_name as string[]) || [])[0] || "";
               const route = ((openfda.route as string[]) || [])[0] || "";
-              const pharmClass = ((openfda.pharm_class_epc as string[]) || [])[0] || "";
-              const mfr = ((openfda.manufacturer_name as string[]) || [])[0] || "";
+              const pharmClass =
+                ((openfda.pharm_class_epc as string[]) || [])[0] || "";
+              const mfr =
+                ((openfda.manufacturer_name as string[]) || [])[0] || "";
               const indication = (drug.drugindication as string) || "";
               const name = (drug.medicinalproduct as string) || "Unknown";
 
               return (
-                <div key={idx} className="text-sm bg-surface/50 rounded-lg p-3 border border-border/30">
+                <div
+                  key={idx}
+                  className="text-sm bg-surface/50 rounded-lg p-3 border border-border/30"
+                >
                   <p className="font-medium text-accent">{name}</p>
                   {brand && generic && (
-                    <p className="text-xs text-muted mt-0.5">{brand} ({generic})</p>
+                    <p className="text-xs text-muted mt-0.5">
+                      {brand} ({generic})
+                    </p>
                   )}
                   <div className="flex flex-wrap gap-x-4 gap-y-0.5 mt-1 text-xs text-foreground/70">
                     {route && <span>Route: {route}</span>}
@@ -425,7 +495,9 @@ function FdaAdverseEventDetail({ data }: { data: Record<string, unknown> }) {
                 >
                   {name}
                   {outcome && (
-                    <span className="ml-1 text-muted text-[10px]">({outcome})</span>
+                    <span className="ml-1 text-muted text-[10px]">
+                      ({outcome})
+                    </span>
                   )}
                 </span>
               );
@@ -463,10 +535,22 @@ function FdaLabelDetail({ data }: { data: Record<string, unknown> }) {
         FDA Label Change Details
       </h2>
       <div className="divide-y divide-border/30">
-        <DetailRow label="Brand Name" value={brand} icon={<Pill className="w-3.5 h-3.5" />} />
+        <DetailRow
+          label="Brand Name"
+          value={brand}
+          icon={<Pill className="w-3.5 h-3.5" />}
+        />
         <DetailRow label="Generic Name" value={generic} />
-        <DetailRow label="Manufacturer" value={manufacturer} icon={<Building2 className="w-3.5 h-3.5" />} />
-        <DetailRow label="Sections Changed" value={sections.join(", ")} icon={<FileText className="w-3.5 h-3.5" />} />
+        <DetailRow
+          label="Manufacturer"
+          value={manufacturer}
+          icon={<Building2 className="w-3.5 h-3.5" />}
+        />
+        <DetailRow
+          label="Sections Changed"
+          value={sections.join(", ")}
+          icon={<FileText className="w-3.5 h-3.5" />}
+        />
         <DetailRow
           label="Boxed Warning"
           value={hasBoxedWarning ? "⚠ Yes" : "No"}
@@ -524,9 +608,7 @@ function DataRow({
             <ChevronRight className="w-3 h-3" />
           )}
           {label}
-          <span className="text-muted/60 ml-1">
-            {`{${entries.length}}`}
-          </span>
+          <span className="text-muted/60 ml-1">{`{${entries.length}}`}</span>
         </button>
         {expanded && (
           <div className="ml-2 border-l border-border/40 pl-2 mt-0.5 space-y-0.5">

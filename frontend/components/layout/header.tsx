@@ -17,7 +17,10 @@ export function Header() {
   };
 
   return (
-    <header className="h-14 flex items-center justify-between px-6 border-b border-border bg-card/50 backdrop-blur-sm">
+    <header className="h-14 flex items-center justify-between px-3 sm:px-6 border-b border-border bg-card/50 backdrop-blur-sm">
+      {/* Spacer for mobile hamburger */}
+      <div className="w-10 md:hidden" />
+
       {/* Search */}
       <form onSubmit={handleSearch} className="flex-1 max-w-md">
         <div className="relative">
@@ -33,19 +36,23 @@ export function Header() {
       </form>
 
       {/* Right side */}
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2 sm:gap-4">
         {/* Live indicator */}
-        <div className="flex items-center gap-2 text-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 text-xs">
           {connected ? (
             <>
               <Wifi className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-emerald-400 font-medium">LIVE</span>
+              <span className="text-emerald-400 font-medium hidden sm:inline">
+                LIVE
+              </span>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-live-pulse" />
             </>
           ) : (
             <>
               <WifiOff className="w-3.5 h-3.5 text-red-400" />
-              <span className="text-red-400 font-medium">OFFLINE</span>
+              <span className="text-red-400 font-medium hidden sm:inline">
+                OFFLINE
+              </span>
             </>
           )}
         </div>

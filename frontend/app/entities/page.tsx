@@ -32,7 +32,7 @@ export default function EntitiesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-foreground">
             Tracked Entities
@@ -43,7 +43,7 @@ export default function EntitiesPage() {
         </div>
         <button
           onClick={() => setShowAdd(!showAdd)}
-          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/20 text-accent hover:bg-accent/30 transition-colors"
+          className="px-3 py-1.5 text-xs font-medium rounded-lg bg-accent/20 text-accent hover:bg-accent/30 transition-colors w-fit"
         >
           + Add Entity
         </button>
@@ -54,7 +54,7 @@ export default function EntitiesPage() {
         <motion.div
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
-          className="glass-card p-4 flex items-end gap-3"
+          className="glass-card p-4 flex flex-col sm:flex-row sm:items-end gap-3"
         >
           <div className="flex-1">
             <label className="text-xs text-muted mb-1 block">Name</label>
@@ -113,10 +113,7 @@ export default function EntitiesPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {entities.map((entity, i) => {
-            const typeIcon =
-              entity.type === "drug"
-                ? Pill
-                : Building2;
+            const typeIcon = entity.type === "drug" ? Pill : Building2;
             const TypeIcon = typeIcon;
 
             return (
@@ -130,29 +127,29 @@ export default function EntitiesPage() {
                   href={`/entities/${entity.id}`}
                   className="glass-card p-4 hover:glow-cyan transition-all block cursor-pointer"
                 >
-                <div className="flex items-start gap-3">
-                  <div className="p-2 rounded-lg bg-accent/10">
-                    <TypeIcon className="w-4 h-4 text-accent" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-medium text-foreground">
-                      {entity.name}
-                    </h3>
-                    <span className="text-xs text-muted capitalize">
-                      {entity.type}
-                    </span>
-                    <div className="flex items-center gap-3 mt-2 text-[10px] text-muted">
-                      <span className="font-mono">
-                        {entity.event_count} events
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-lg bg-accent/10">
+                      <TypeIcon className="w-4 h-4 text-accent" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-sm font-medium text-foreground">
+                        {entity.name}
+                      </h3>
+                      <span className="text-xs text-muted capitalize">
+                        {entity.type}
                       </span>
-                      {entity.last_mentioned && (
-                        <span>
-                          Last: {formatRelativeTime(entity.last_mentioned)}
+                      <div className="flex items-center gap-3 mt-2 text-[10px] text-muted">
+                        <span className="font-mono">
+                          {entity.event_count} events
                         </span>
-                      )}
+                        {entity.last_mentioned && (
+                          <span>
+                            Last: {formatRelativeTime(entity.last_mentioned)}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
                 </Link>
               </motion.div>
             );
