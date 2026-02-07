@@ -541,7 +541,23 @@ class DataStore:
                 self._q("tracked_entities").update({
                     "event_count": row["event_count"] + 1,
                     "last_mentioned": event.created_at.isoformat(),
+                    "sentiment": event.sentiment.value,
                 }).eq("id", row["id"]).execute()
+            else:
+                # Auto-create tracked entity on first mention
+                new_entity = TrackedEntity(
+                    name=event_entity.name,
+                    type=event_entity.type,
+                    event_count=1,
+                    sentiment=event.sentiment,
+                    last_mentioned=event.created_at,
+                )
+                try:
+                    self._q("tracked_entities").insert(
+                        _entity_to_row(new_entity)
+                    ).execute()
+                except Exception as e:
+                    logger.debug(f"Entity '{event_entity.name}' insert skipped: {e}")
 
 
 # ---------------------------------------------------------------------------

@@ -104,6 +104,33 @@ export default function BriefsPage() {
         </div>
       </div>
 
+      {/* Color Glossary */}
+      <div className="glass-card p-3 flex items-center gap-6 text-[10px]">
+        <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
+          Severity
+        </span>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-red-500" />
+          <span className="text-muted">Critical</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-orange-500" />
+          <span className="text-muted">High</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-yellow-500" />
+          <span className="text-muted">Medium</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-slate-400" />
+          <span className="text-muted">Low</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-purple-400" />
+          <span className="text-muted">Auto-generated</span>
+        </div>
+      </div>
+
       {/* Signal Clusters Banner */}
       {clusters && clusters.length > 0 && (
         <div className="glass-card p-4">
