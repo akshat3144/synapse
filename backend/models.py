@@ -12,6 +12,7 @@ class EventType(str, Enum):
     PARTNERSHIP = "partnership"
     LAWSUIT = "lawsuit"
     CLINICAL_TRIAL = "clinical_trial"
+    LABEL_CHANGE = "label_change"
     NEWS = "news"
 
 
@@ -149,3 +150,52 @@ class SourceStatus(BaseModel):
     last_fetch: Optional[datetime] = None
     events_fetched: int = 0
     status: str = "connected"
+
+
+# --- Signal Cluster ---
+
+class SignalCluster(BaseModel):
+    """A cluster of related signals detected by the agentic system."""
+    id: str = Field(default_factory=lambda: f"cluster_{uuid.uuid4().hex[:8]}")
+    theme: str
+    event_ids: List[str] = []
+    entity_names: List[str] = []
+    signal_count: int = 0
+    severity: AlertSeverity = AlertSeverity.MEDIUM
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+
+# --- Marketing Brief ---
+
+class BriefStatus(str, Enum):
+    GENERATING = "generating"
+    READY = "ready"
+    ERROR = "error"
+
+
+class MarketingBrief(BaseModel):
+    """An AI-generated marketing brief based on clustered signals."""
+    id: str = Field(default_factory=lambda: f"brief_{uuid.uuid4().hex[:8]}")
+    title: str
+    status: BriefStatus = BriefStatus.READY
+
+    # Context
+    trigger: str = ""  # What triggered this brief (auto/manual)
+    cluster_id: Optional[str] = None
+    source_event_ids: List[str] = []
+    entity_names: List[str] = []
+
+    # Brief content sections
+    executive_summary: str = ""
+    competitive_landscape: str = ""
+    messaging_recommendations: str = ""
+    gtm_implications: str = ""
+    action_items: List[str] = []
+    risk_assessment: str = ""
+
+    # Metadata
+    therapeutic_area: str = ""
+    time_horizon: str = "immediate"  # immediate, short-term, long-term
+    confidence_score: float = 0.0
+
+    created_at: datetime = Field(default_factory=datetime.utcnow)
