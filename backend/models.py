@@ -31,7 +31,6 @@ class Sentiment(str, Enum):
 class EntityType(str, Enum):
     COMPANY = "company"
     DRUG = "drug"
-    DISEASE = "disease"
 
 
 class AlertSeverity(str, Enum):
