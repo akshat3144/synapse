@@ -104,6 +104,15 @@ RULES:
 - If something is inferred, say so. If unknown, say so.
 - Be specific to the therapeutic area and market segment. No generic filler.
 
+CRITICAL FRAMING:
+Generate objective market intelligence for pharma marketers at unknown companies. Follow these principles:
+1. WINNERS/LOSERS: Describe who wins and who loses in the market — not "your company." Frame all dynamics at the market level.
+2. OPTIONALITY: Provide strategic playbooks for different positions (market leader / challenger / directly affected company / bystander). Let the reader self-select their position.
+3. QUANTIFY: Use market sizing, share estimates, and historical patterns where available. Cite all assumptions clearly. If data is unavailable, state that explicitly.
+4. COMPARABLE EVENTS: Reference 2-3 similar historical situations with outcomes (e.g., past FDA actions, competitive launches, patent cliffs) to anchor the analysis.
+5. ACTIONABLE: Give specific tactics marketers can adapt to their situation — not personalized "do this" advice. Frame as "Companies with X position should consider Y" NOT "You should do Z."
+Write like a Bloomberg terminal report: specific enough to execute, objective enough for any marketer to interpret for their own context. Make it adaptable, not prescriptive.
+
 Respond ONLY in valid JSON matching this exact structure:
 
 {
