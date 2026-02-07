@@ -17,9 +17,9 @@ export function IntelligenceFeed({ events, loading }: IntelligenceFeedProps) {
         <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
           Intelligence Feed
         </h2>
-        <span className="text-xs text-muted font-mono">
+        {/* <span className="text-xs text-muted font-mono">
           {events.length} events
-        </span>
+        </span> */}
       </div>
 
       <div className="space-y-2 max-h-[700px] overflow-y-auto pr-1">
