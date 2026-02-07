@@ -129,6 +129,10 @@ export default function SettingsPage() {
             "POST /api/v1/alerts/rules",
             "GET /api/v1/entities",
             "POST /api/v1/entities",
+            "GET /api/v1/briefs",
+            "POST /api/v1/briefs/generate",
+            "POST /api/v1/briefs/scan",
+            "GET /api/v1/clusters",
             "GET /api/v1/sources/status",
             "WS /ws/feed",
           ].map((ep) => (

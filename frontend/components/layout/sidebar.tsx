@@ -13,10 +13,12 @@ import {
   ChevronLeft,
   ChevronRight,
   Zap,
+  FileText,
 } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/", icon: LayoutDashboard, label: "Dashboard" },
+  { href: "/briefs", icon: FileText, label: "Briefs" },
   { href: "/search", icon: Search, label: "Search" },
   { href: "/alerts", icon: Bell, label: "Alerts" },
   { href: "/trends", icon: TrendingUp, label: "Trends" },
