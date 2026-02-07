@@ -70,8 +70,9 @@ async def websocket_feed(websocket: WebSocket):
         ws_manager.disconnect(websocket)
 
 
-# Health check
+# Health check (GET + HEAD for Render port detection)
 @app.get("/")
+@app.head("/")
 async def root():
     return {
         "name": "Synapse",
