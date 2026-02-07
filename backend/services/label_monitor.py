@@ -1,0 +1,146 @@
+"""Label Monitor — polls openFDA Drug Labeling (SPL) API for label changes."""
+
+import httpx
+import logging
+from datetime import datetime, timedelta
+from typing import List
+
+from models import Event, EventType, SourceType, Sentiment, Entity, EntityType
+from store import store
+
+logger = logging.getLogger("synapse.labels")
+
+# openFDA Drug Labeling endpoint (Structured Product Labeling)
+LABEL_URL = "https://api.fda.gov/drug/label.json"
+
+# Tracked drugs whose labels we care about
+TRACKED_DRUGS = [
+    "Ozempic", "Humira", "Keytruda", "Dupixent", "Metformin",
+    "Eliquis", "Jardiance", "Entresto", "Paxlovid", "Wegovy",
+    "semaglutide", "pembrolizumab", "adalimumab", "empagliflozin",
+    "apixaban", "sacubitril",
+]
+
+
+async def fetch_label_updates(limit: int = 10) -> List[Event]:
+    """Fetch recent drug labeling changes from openFDA SPL endpoint."""
+    events = []
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            # Query for recently updated labels
+            params = {
+                "sort": "effective_time:desc",
+                "limit": limit,
+            }
+            resp = await client.get(LABEL_URL, params=params)
+            if resp.status_code != 200:
+                logger.warning(f"FDA Label API returned {resp.status_code}")
+                return events
+
+            data = resp.json()
+            for result in data.get("results", []):
+                openfda = result.get("openfda", {})
+                brand_names = openfda.get("brand_name", [])
+                generic_names = openfda.get("generic_name", [])
+                manufacturer = openfda.get("manufacturer_name", [])
+
+                brand = brand_names[0] if brand_names else ""
+                generic = generic_names[0] if generic_names else ""
+                mfr = manufacturer[0] if manufacturer else ""
+
+                # Only care about labels related to our tracked drugs
+                all_names = " ".join(brand_names + generic_names).lower()
+                is_tracked = any(d.lower() in all_names for d in TRACKED_DRUGS)
+
+                # Extract key label sections that matter for messaging
+                indications = result.get("indications_and_usage", [""])[0][:300] if result.get("indications_and_usage") else ""
+                warnings = result.get("warnings", [""])[0][:300] if result.get("warnings") else ""
+                boxed_warning = result.get("boxed_warning", [""])[0][:300] if result.get("boxed_warning") else ""
+                dosage = result.get("dosage_and_administration", [""])[0][:200] if result.get("dosage_and_administration") else ""
+
+                drug_display = brand or generic or "Unknown Drug"
+                title = f"Label Update: {drug_display}"
+                if mfr:
+                    title += f" ({mfr})"
+
+                sections_changed = []
+                if indications:
+                    sections_changed.append("indications")
+                if boxed_warning:
+                    sections_changed.append("boxed warning")
+                if warnings:
+                    sections_changed.append("warnings")
+                if dosage:
+                    sections_changed.append("dosage")
+
+                summary = f"FDA label update for {drug_display}."
+                if sections_changed:
+                    summary += f" Sections: {', '.join(sections_changed)}."
+                if indications:
+                    summary += f" Indications: {indications[:150]}..."
+                if boxed_warning:
+                    summary += f" ⚠ Boxed Warning present."
+
+                # Determine sentiment
+                sentiment = Sentiment.NEUTRAL
+                if boxed_warning:
+                    sentiment = Sentiment.NEGATIVE
+                elif "expanded" in (indications + dosage).lower() or "new indication" in (indications + dosage).lower():
+                    sentiment = Sentiment.POSITIVE
+
+                entities = []
+                if brand:
+                    entities.append(Entity(name=brand.title(), type=EntityType.DRUG))
+                if mfr:
+                    entities.append(Entity(name=mfr, type=EntityType.COMPANY))
+
+                relevance = 0.85 if is_tracked else 0.60
+                if boxed_warning:
+                    relevance = 0.95
+
+                event = Event(
+                    title=title,
+                    summary=summary[:500],
+                    event_type=EventType.LABEL_CHANGE,
+                    source=SourceType.FDA,
+                    sentiment=sentiment,
+                    entities=entities,
+                    relevance_score=relevance,
+                    url="https://labels.fda.gov/",
+                    raw_data={
+                        "brand_name": brand,
+                        "generic_name": generic,
+                        "manufacturer": mfr,
+                        "has_boxed_warning": bool(boxed_warning),
+                        "sections_changed": sections_changed,
+                    },
+                )
+                events.append(event)
+
+    except Exception as e:
+        logger.error(f"Error fetching FDA label updates: {e}")
+
+    return events
+
+
+async def poll_labels():
+    """Main polling function called by scheduler."""
+    logger.info("Polling FDA for label updates...")
+    label_events = await fetch_label_updates(limit=5)
+
+    new_count = 0
+    for event in label_events:
+        existing_titles = {e.title.lower() for e in store.events}
+        if event.title.lower() not in existing_titles:
+            store.add_event(event)
+            new_count += 1
+
+    # Update FDA source counter (shared with fda_monitor)
+    store.update_source(
+        SourceType.FDA,
+        last_fetch=datetime.utcnow(),
+        events_fetched=store.sources[0].events_fetched + new_count,
+        status="connected"
+    )
+    logger.info(f"Label poll complete: {new_count} new label events")
+    return new_count
