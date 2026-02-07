@@ -153,3 +153,21 @@ async def poll_now():
 
     from store import store
     return {"polled": results, "events_count": len(store.events)}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    import os
+
+    # Read from environment variables (Render sets PORT dynamically)
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+    debug = os.getenv("DEBUG", "false").lower() == "true"
+
+    uvicorn.run(
+        "main:app",
+        host=host,
+        port=port,
+        reload=debug,
+        log_level="info",
+    )
