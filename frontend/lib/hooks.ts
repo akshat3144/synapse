@@ -1,7 +1,16 @@
 "use client";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { wsManager } from "@/lib/websocket";
-import type { Event, Stats, Alert, TrackedEntity, TrendData, SourceStatus } from "@/lib/types";
+import type {
+  Event,
+  Stats,
+  Alert,
+  TrackedEntity,
+  TrendData,
+  SourceStatus,
+  MarketingBrief,
+  SignalCluster,
+} from "@/lib/types";
 import * as api from "@/lib/api";
 
 // Generic data fetcher
@@ -33,15 +42,23 @@ export function useApiData<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
 
 // Live events with WebSocket
 export function useLiveEvents(initialLimit = 50) {
-  const { data: events, loading, error, refetch, setData } = useApiData<Event[]>(
+  const {
+    data: events,
+    loading,
+    error,
+    refetch,
+    setData,
+  } = useApiData<Event[]>(
     () => api.getEvents({ limit: initialLimit }),
-    [initialLimit]
+    [initialLimit],
   );
 
   useEffect(() => {
     wsManager.connect();
     const unsub = wsManager.subscribe((newEvent) => {
-      setData((prev) => (prev ? [newEvent, ...prev].slice(0, 200) : [newEvent]));
+      setData((prev) =>
+        prev ? [newEvent, ...prev].slice(0, 200) : [newEvent],
+      );
     });
     return () => {
       unsub();
@@ -59,10 +76,13 @@ export function useStats() {
 // Alerts
 export function useAlerts() {
   const result = useApiData<Alert[]>(() => api.getAlerts());
-  const dismiss = useCallback(async (id: string) => {
-    await api.dismissAlert(id);
-    result.refetch();
-  }, [result]);
+  const dismiss = useCallback(
+    async (id: string) => {
+      await api.dismissAlert(id);
+      result.refetch();
+    },
+    [result],
+  );
   return { ...result, dismiss };
 }
 
@@ -123,4 +143,14 @@ export function useConnectionStatus() {
   }, []);
 
   return connected;
+}
+
+// Briefs
+export function useBriefs() {
+  return useApiData<MarketingBrief[]>(() => api.getBriefs());
+}
+
+// Clusters
+export function useClusters() {
+  return useApiData<SignalCluster[]>(() => api.getClusters());
 }

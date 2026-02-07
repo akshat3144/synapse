@@ -6,6 +6,7 @@ export type EventType =
   | "partnership"
   | "lawsuit"
   | "clinical_trial"
+  | "label_change"
   | "news";
 export type SourceType =
   | "fda"
@@ -112,4 +113,38 @@ export interface SourceStatus {
   last_fetch: string | null;
   events_fetched: number;
   status: string;
+}
+
+// --- Marketing Briefs ---
+
+export type BriefStatus = "generating" | "ready" | "error";
+
+export interface MarketingBrief {
+  id: string;
+  title: string;
+  status: BriefStatus;
+  trigger: string;
+  cluster_id: string | null;
+  source_event_ids: string[];
+  entity_names: string[];
+  executive_summary: string;
+  competitive_landscape: string;
+  messaging_recommendations: string;
+  gtm_implications: string;
+  action_items: string[];
+  risk_assessment: string;
+  therapeutic_area: string;
+  time_horizon: string;
+  confidence_score: number;
+  created_at: string;
+}
+
+export interface SignalCluster {
+  id: string;
+  theme: string;
+  event_ids: string[];
+  entity_names: string[];
+  signal_count: number;
+  severity: AlertSeverity;
+  created_at: string;
 }

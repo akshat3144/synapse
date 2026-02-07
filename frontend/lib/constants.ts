@@ -29,6 +29,11 @@ export const EVENT_TYPE_CONFIG: Record<
     color: "text-cyan-400",
     bg: "bg-cyan-500/20",
   },
+  label_change: {
+    label: "Label Change",
+    color: "text-amber-400",
+    bg: "bg-amber-500/20",
+  },
   news: { label: "News", color: "text-slate-400", bg: "bg-slate-500/20" },
 };
 

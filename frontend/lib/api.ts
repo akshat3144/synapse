@@ -7,6 +7,8 @@ import type {
   Stats,
   TrendData,
   SourceStatus,
+  MarketingBrief,
+  SignalCluster,
 } from "./types";
 
 async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
@@ -33,7 +35,9 @@ export async function getEvents(params?: {
   if (params?.limit) sp.set("limit", String(params.limit));
   if (params?.offset) sp.set("offset", String(params.offset));
   const qs = sp.toString();
-  const res = await apiFetch<{ events: Event[] }>(`/api/v1/events${qs ? `?${qs}` : ""}`);
+  const res = await apiFetch<{ events: Event[] }>(
+    `/api/v1/events${qs ? `?${qs}` : ""}`,
+  );
   return res.events;
 }
 
@@ -46,7 +50,9 @@ export async function getStats(): Promise<Stats> {
 }
 
 export async function searchEvents(q: string): Promise<Event[]> {
-  const res = await apiFetch<{ results: Event[] }>(`/api/v1/search?q=${encodeURIComponent(q)}`);
+  const res = await apiFetch<{ results: Event[] }>(
+    `/api/v1/search?q=${encodeURIComponent(q)}`,
+  );
   return res.results;
 }
 
@@ -76,7 +82,9 @@ export async function dismissAlert(id: string): Promise<void> {
 // Entities
 export async function getEntities(type?: string): Promise<TrackedEntity[]> {
   const qs = type ? `?type=${type}` : "";
-  const res = await apiFetch<{ entities: TrackedEntity[] }>(`/api/v1/entities${qs}`);
+  const res = await apiFetch<{ entities: TrackedEntity[] }>(
+    `/api/v1/entities${qs}`,
+  );
   return res.entities;
 }
 
@@ -93,6 +101,46 @@ export async function addEntity(entity: {
 
 // Sources
 export async function getSourceStatus(): Promise<SourceStatus[]> {
-  const res = await apiFetch<{ sources: SourceStatus[] }>("/api/v1/sources/status");
+  const res = await apiFetch<{ sources: SourceStatus[] }>(
+    "/api/v1/sources/status",
+  );
   return res.sources;
+}
+
+// Briefs
+export async function getBriefs(limit: number = 20): Promise<MarketingBrief[]> {
+  const res = await apiFetch<{ briefs: MarketingBrief[] }>(
+    `/api/v1/briefs?limit=${limit}`,
+  );
+  return res.briefs;
+}
+
+export async function getBrief(id: string): Promise<MarketingBrief> {
+  return apiFetch<MarketingBrief>(`/api/v1/briefs/${id}`);
+}
+
+export async function generateBrief(
+  eventIds?: string[],
+  prompt?: string,
+): Promise<MarketingBrief> {
+  const res = await apiFetch<{ brief: MarketingBrief }>(
+    "/api/v1/briefs/generate",
+    {
+      method: "POST",
+      body: JSON.stringify({ event_ids: eventIds || [], prompt: prompt || "" }),
+    },
+  );
+  return res.brief;
+}
+
+export async function triggerAgenticScan(): Promise<{
+  briefs_generated: number;
+  total_briefs: number;
+}> {
+  return apiFetch("/api/v1/briefs/scan", { method: "POST" });
+}
+
+export async function getClusters(): Promise<SignalCluster[]> {
+  const res = await apiFetch<{ clusters: SignalCluster[] }>("/api/v1/clusters");
+  return res.clusters;
 }
