@@ -89,3 +89,67 @@ async def health():
         "events_count": len(store.events),
         "active_connections": len(ws_manager.active_connections),
     }
+
+
+@app.get("/api/v1/diagnostics")
+async def diagnostics():
+    """Show API key status, source poll times, and scheduler jobs."""
+    from store import store
+    from scheduler import scheduler as _sched
+
+    sources = store.get_sources()
+    source_info = []
+    for s in sources:
+        source_info.append({
+            "name": s.name,
+            "status": s.status,
+            "last_fetch": s.last_fetch.isoformat() if s.last_fetch else None,
+            "events_fetched": s.events_fetched,
+        })
+
+    jobs = []
+    for job in _sched.get_jobs():
+        jobs.append({
+            "id": job.id,
+            "name": job.name,
+            "next_run": job.next_run_time.isoformat() if job.next_run_time else None,
+        })
+
+    return {
+        "api_keys": {
+            "news_api_key": "set" if settings.news_api_key else "MISSING",
+            "groq_api_key": "set" if settings.groq_api_key else "MISSING",
+            "supabase_url": "set" if settings.supabase_url else "MISSING",
+            "supabase_key": "set" if settings.supabase_key else "MISSING",
+        },
+        "sources": source_info,
+        "scheduler_jobs": jobs,
+        "events_count": len(store.events),
+        "ws_connections": len(ws_manager.active_connections),
+    }
+
+
+@app.post("/api/v1/poll-now")
+async def poll_now():
+    """Trigger all source polls immediately (in parallel)."""
+    import asyncio
+    from scheduler import poll_fda_job, poll_news_job, poll_clinical_trials_job, poll_labels_job
+
+    async def _safe(name, fn):
+        try:
+            await fn()
+            return name, "ok"
+        except Exception as e:
+            return name, f"error: {e}"
+
+    tasks = [
+        _safe("fda", poll_fda_job),
+        _safe("news", poll_news_job),
+        _safe("clinical_trials", poll_clinical_trials_job),
+        _safe("labels", poll_labels_job),
+    ]
+    done = await asyncio.gather(*tasks)
+    results = dict(done)
+
+    from store import store
+    return {"polled": results, "events_count": len(store.events)}

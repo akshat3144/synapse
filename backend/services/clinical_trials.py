@@ -28,13 +28,16 @@ async def fetch_clinical_trials(limit: int = 10) -> List[Event]:
                 "sort": "LastUpdatePostDate:desc",
                 "query.term": "pharmaceutical OR drug OR therapy",
             }
+            logger.info(f"[ClinicalTrials] GET {CT_API_BASE}")
             resp = await client.get(CT_API_BASE, params=params)
+            logger.info(f"[ClinicalTrials] Response {resp.status_code} ({resp.elapsed.total_seconds():.1f}s)")
             if resp.status_code != 200:
-                logger.warning(f"ClinicalTrials.gov API returned {resp.status_code}")
+                logger.warning(f"ClinicalTrials.gov API returned {resp.status_code}: {resp.text[:200]}")
                 return events
 
             data = resp.json()
             studies = data.get("studies", [])
+            logger.info(f"[ClinicalTrials] Got {len(studies)} studies")
 
             for study in studies:
                 protocol = study.get("protocolSection", {})
@@ -88,15 +91,14 @@ async def poll_clinical_trials():
 
     new_count = 0
     for event in trial_events:
-        existing_titles = {e.title.lower() for e in store.events}
-        if event.title.lower() not in existing_titles:
+        if not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 
     store.update_source(
         SourceType.CLINICAL_TRIALS,
         last_fetch=datetime.now(timezone.utc),
-        events_fetched=store.sources[2].events_fetched + new_count,
+        events_fetched=new_count,
         status="connected"
     )
     logger.info(f"Clinical trials poll complete: {new_count} new events")

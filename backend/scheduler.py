@@ -70,12 +70,14 @@ async def agentic_scan_job():
 
 def start_scheduler():
     """Start the background scheduler with configured intervals."""
+    # misfire_grace_time ensures jobs still run even if an earlier poll delays them
     scheduler.add_job(
         poll_fda_job,
         IntervalTrigger(seconds=settings.fda_poll_interval),
         id="fda_poll",
         name="FDA Monitor",
         replace_existing=True,
+        misfire_grace_time=60,
     )
 
     scheduler.add_job(
@@ -84,6 +86,7 @@ def start_scheduler():
         id="news_poll",
         name="News Crawler",
         replace_existing=True,
+        misfire_grace_time=60,
     )
 
     scheduler.add_job(
@@ -92,6 +95,7 @@ def start_scheduler():
         id="clinical_trials_poll",
         name="Clinical Trials Monitor",
         replace_existing=True,
+        misfire_grace_time=60,
     )
 
     scheduler.add_job(
@@ -100,6 +104,7 @@ def start_scheduler():
         id="label_poll",
         name="FDA Label Monitor",
         replace_existing=True,
+        misfire_grace_time=60,
     )
 
     scheduler.add_job(
@@ -108,6 +113,7 @@ def start_scheduler():
         id="agentic_scan",
         name="Agentic Brief Generator",
         replace_existing=True,
+        misfire_grace_time=120,
     )
 
     scheduler.start()

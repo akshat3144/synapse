@@ -2,6 +2,7 @@
 
 import httpx
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 from typing import List
 
@@ -13,12 +14,61 @@ logger = logging.getLogger("synapse.news")
 
 NEWSAPI_URL = "https://newsapi.org/v2/everything"
 
+# Reputable pharma / health / business news domains only
+PHARMA_DOMAINS = ",".join([
+    "reuters.com",
+    "bloomberg.com",
+    "fiercepharma.com",
+    "biopharmadive.com",
+    "statnews.com",
+    "endpoints.news",
+    "pharmatimes.com",
+    "healio.com",
+    "medscape.com",
+    "biospace.com",
+    "evaluate.com",
+    "pharmavoice.com",
+    "drugdiscoverytrends.com",
+    "wsj.com",
+    "cnbc.com",
+    "bbc.com",
+])
+
 PHARMA_KEYWORDS = [
     "pharmaceutical", "FDA approval", "drug recall", "clinical trial",
     "pharma merger", "biotech", "drug launch", "pharmaceutical partnership",
     "Pfizer", "Novo Nordisk", "Eli Lilly", "AbbVie", "Merck",
     "Ozempic", "Keytruda", "Humira", "GLP-1"
 ]
+
+# Words that indicate pharma-relevance in title/description.
+# These are narrower than general "health" terms to reduce false positives.
+_RELEVANCE_SIGNALS = {
+    "pharma", "pharmaceutical", "fda approval", "fda recall",
+    "ema", "biotech", "clinical trial", "therapy", "treatment",
+    "drug approval", "drug recall", "drug launch", "drug pipeline",
+    "pipeline", "oncology", "vaccine", "biologic", "biosimilar",
+    "generic drug", "patent expiry", "patent cliff", "dosage",
+    "efficacy", "adverse event", "prescribing information",
+    "molecule", "compound", "blockbuster drug", "orphan drug",
+    "new indication", "label change", "drug maker", "drugmaker",
+}
+
+# Standalone signal words: any single match = relevant
+_STRONG_SIGNALS = {
+    "pharma", "pharmaceutical", "biotech", "fda", "ema",
+    "clinical trial", "oncology", "biosimilar", "drugmaker",
+}
+
+# Pre-compiled regex patterns for word-boundary matching
+_STRONG_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(s) for s in _STRONG_SIGNALS) + r")\b",
+    re.IGNORECASE,
+)
+_SIGNAL_RE = re.compile(
+    r"\b(?:" + "|".join(re.escape(s) for s in _RELEVANCE_SIGNALS) + r")\b",
+    re.IGNORECASE,
+)
 
 
 def _classify_event_type(title: str, description: str) -> EventType:
@@ -93,8 +143,38 @@ def _extract_entities(title: str, description: str) -> List[Entity]:
     return entities
 
 
+def _is_pharma_relevant(title: str, description: str) -> bool:
+    """Return True if the article looks pharma-relevant.
+
+    Three-tier check:
+      1. Known pharma company or drug name → always relevant.
+      2. Any single strong signal word → relevant.
+      3. ≥2 general signal phrases → relevant.
+    """
+    text = f"{title} {description}".lower()
+
+    # Tier 1: known companies / drugs (fast path)
+    known = [
+        "pfizer", "novo nordisk", "eli lilly", "abbvie", "merck",
+        "johnson & johnson", "roche", "novartis", "astrazeneca", "moderna",
+        "sanofi", "amgen", "gsk", "regeneron", "bristol-myers",
+        "ozempic", "keytruda", "humira", "dupixent", "wegovy",
+        "eliquis", "jardiance", "entresto", "paxlovid", "semaglutide",
+    ]
+    if any(k in text for k in known):
+        return True
+
+    # Tier 2: strong single-signal words (word-boundary match)
+    if _STRONG_RE.search(text):
+        return True
+
+    # Tier 3: general signal phrases, need ≥2 (word-boundary match)
+    hits = len(_SIGNAL_RE.findall(text))
+    return hits >= 2
+
+
 async def fetch_pharma_news(limit: int = 10) -> List[Event]:
-    """Fetch pharma news from NewsAPI."""
+    """Fetch pharma news from NewsAPI (restricted to health/pharma domains)."""
     if not settings.news_api_key:
         logger.warning("NewsAPI key not set, skipping news fetch")
         return []
@@ -102,22 +182,29 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
     events = []
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
-            # Rotate through keyword groups
-            query = " OR ".join(PHARMA_KEYWORDS[:5])
+            query = '(pharmaceutical OR "FDA" OR "drug" OR biotech OR "clinical trial") AND (pharma OR health OR medicine)'
             params = {
                 "q": query,
                 "apiKey": settings.news_api_key,
                 "language": "en",
                 "sortBy": "publishedAt",
-                "pageSize": limit,
+                "pageSize": min(limit * 2, 50),  # fetch extra, filter later
+                "domains": PHARMA_DOMAINS,
             }
+            logger.info(f"[NewsAPI] GET {NEWSAPI_URL} | domains={PHARMA_DOMAINS[:60]}...")
             resp = await client.get(NEWSAPI_URL, params=params)
+            logger.info(f"[NewsAPI] Response {resp.status_code} ({resp.elapsed.total_seconds():.1f}s)")
             if resp.status_code != 200:
                 logger.warning(f"NewsAPI returned {resp.status_code}: {resp.text[:200]}")
                 return events
 
             data = resp.json()
-            for article in data.get("articles", []):
+            total_results = data.get("totalResults", 0)
+            articles = data.get("articles", [])
+            logger.info(f"[NewsAPI] {total_results} total results, {len(articles)} returned")
+
+            kept, skipped = 0, 0
+            for article in articles:
                 title = article.get("title", "")
                 description = article.get("description", "") or ""
                 url = article.get("url", "")
@@ -125,6 +212,12 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
 
                 if not title or title == "[Removed]":
                     continue
+
+                # Post-fetch relevance filter
+                if not _is_pharma_relevant(title, description):
+                    skipped += 1
+                    continue
+                kept += 1
 
                 event_type = _classify_event_type(title, description)
                 sentiment = _detect_sentiment(title, description)
@@ -149,7 +242,11 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
                     raw_data=article,
                     created_at=created_at,
                 )
+                if len(events) >= limit:
+                    break
                 events.append(event)
+
+            logger.info(f"[NewsAPI] Kept {kept} relevant, skipped {skipped} irrelevant articles")
 
     except Exception as e:
         logger.error(f"Error fetching news: {e}")
@@ -164,15 +261,14 @@ async def poll_news():
 
     new_count = 0
     for event in news_events:
-        existing_titles = {e.title.lower() for e in store.events}
-        if event.title.lower() not in existing_titles:
+        if not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 
     store.update_source(
         SourceType.NEWS,
         last_fetch=datetime.now(timezone.utc),
-        events_fetched=store.sources[1].events_fetched + new_count,
+        events_fetched=new_count,
         status="connected" if settings.news_api_key else "no api key"
     )
     logger.info(f"News poll complete: {new_count} new events")

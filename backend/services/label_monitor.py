@@ -32,9 +32,11 @@ async def fetch_label_updates(limit: int = 10) -> List[Event]:
                 "sort": "effective_time:desc",
                 "limit": limit,
             }
+            logger.info(f"[FDA Labels] GET {LABEL_URL}")
             resp = await client.get(LABEL_URL, params=params)
+            logger.info(f"[FDA Labels] Response {resp.status_code} ({resp.elapsed.total_seconds():.1f}s)")
             if resp.status_code != 200:
-                logger.warning(f"FDA Label API returned {resp.status_code}")
+                logger.warning(f"FDA Label API returned {resp.status_code}: {resp.text[:200]}")
                 return events
 
             data = resp.json()
@@ -130,8 +132,7 @@ async def poll_labels():
 
     new_count = 0
     for event in label_events:
-        existing_titles = {e.title.lower() for e in store.events}
-        if event.title.lower() not in existing_titles:
+        if not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 
@@ -139,7 +140,7 @@ async def poll_labels():
     store.update_source(
         SourceType.FDA,
         last_fetch=datetime.now(timezone.utc),
-        events_fetched=store.sources[0].events_fetched + new_count,
+        events_fetched=new_count,
         status="connected"
     )
     logger.info(f"Label poll complete: {new_count} new label events")

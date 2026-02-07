@@ -22,14 +22,14 @@ export function IntelligenceFeed({ events, loading }: IntelligenceFeedProps) {
         </span>
       </div>
 
-      <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1">
+      <div className="space-y-2 max-h-[700px] overflow-y-auto pr-1">
         {loading ? (
           <LoadingSkeleton rows={5} />
         ) : events.length === 0 ? (
           <EmptyState message="No events yet" icon={Newspaper} />
         ) : (
           events
-            .slice(0, 20)
+            .slice(0, 40)
             .map((event, i) => (
               <EventCard key={event.id} event={event} index={i} />
             ))

@@ -257,6 +257,13 @@ class DataStore:
         self._check_alert_rules(event)
         self._update_entity_mentions(event)
 
+    def event_title_exists(self, title: str) -> bool:
+        """Check if an event with this exact title already exists (case-insensitive)."""
+        if not self.sb:
+            return any(e.title.lower() == title.lower() for e in self._fallback.events)
+        rows = self._q("events").select("id").ilike("title", title).limit(1).execute().data
+        return len(rows) > 0
+
     def get_events(self, event_type=None, source=None, sentiment=None, limit=20, offset=0):
         if not self.sb:
             return self._fallback.get_events(event_type, source, sentiment, limit, offset)
@@ -346,6 +353,10 @@ class DataStore:
             return self._fallback.get_sources()
         rows = self._q("source_status").select("*").execute().data
         return [_row_to_source(r) for r in rows]
+
+    @property
+    def sources(self):
+        return self.get_sources()
 
     def update_source(self, source_type: SourceType, **kwargs):
         if not self.sb:

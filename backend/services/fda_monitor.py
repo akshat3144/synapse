@@ -27,9 +27,11 @@ async def fetch_fda_recalls(limit: int = 10) -> List[Event]:
                 "sort": "report_date:desc",
                 "limit": limit,
             }
+            logger.info(f"[FDA Recalls] GET {RECALLS_URL}")
             resp = await client.get(RECALLS_URL, params=params)
+            logger.info(f"[FDA Recalls] Response {resp.status_code} ({resp.elapsed.total_seconds():.1f}s)")
             if resp.status_code != 200:
-                logger.warning(f"FDA recalls API returned {resp.status_code}")
+                logger.warning(f"FDA recalls API returned {resp.status_code}: {resp.text[:200]}")
                 return events
 
             data = resp.json()
@@ -75,9 +77,11 @@ async def fetch_fda_drug_events(limit: int = 10) -> List[Event]:
                 "sort": "receivedate:desc",
                 "limit": limit,
             }
+            logger.info(f"[FDA Events] GET {DRUG_EVENTS_URL}")
             resp = await client.get(DRUG_EVENTS_URL, params=params)
+            logger.info(f"[FDA Events] Response {resp.status_code} ({resp.elapsed.total_seconds():.1f}s)")
             if resp.status_code != 200:
-                logger.warning(f"FDA drug events API returned {resp.status_code}")
+                logger.warning(f"FDA drug events API returned {resp.status_code}: {resp.text[:200]}")
                 return events
 
             data = resp.json()
@@ -118,20 +122,19 @@ async def poll_fda():
     logger.info("Polling FDA for new data...")
     recalls = await fetch_fda_recalls(limit=5)
     drug_events = await fetch_fda_drug_events(limit=5)
+    logger.info(f"[FDA] Fetched {len(recalls)} recalls + {len(drug_events)} adverse events")
 
     new_count = 0
     all_events = recalls + drug_events
     for event in all_events:
-        # Simple dedup by title similarity
-        existing_titles = {e.title.lower() for e in store.events}
-        if event.title.lower() not in existing_titles:
+        if not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 
     store.update_source(
         SourceType.FDA,
         last_fetch=datetime.now(timezone.utc),
-        events_fetched=store.sources[0].events_fetched + new_count,
+        events_fetched=new_count,
         status="connected"
     )
     logger.info(f"FDA poll complete: {new_count} new events")
