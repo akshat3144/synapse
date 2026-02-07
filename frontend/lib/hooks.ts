@@ -1,0 +1,126 @@
+"use client";
+import { useState, useEffect, useCallback, useRef } from "react";
+import { wsManager } from "@/lib/websocket";
+import type { Event, Stats, Alert, TrackedEntity, TrendData, SourceStatus } from "@/lib/types";
+import * as api from "@/lib/api";
+
+// Generic data fetcher
+export function useApiData<T>(fetcher: () => Promise<T>, deps: unknown[] = []) {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refetch = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const result = await fetcher();
+      setData(result);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Unknown error");
+    } finally {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  return { data, loading, error, refetch, setData };
+}
+
+// Live events with WebSocket
+export function useLiveEvents(initialLimit = 50) {
+  const { data: events, loading, error, refetch, setData } = useApiData<Event[]>(
+    () => api.getEvents({ limit: initialLimit }),
+    [initialLimit]
+  );
+
+  useEffect(() => {
+    wsManager.connect();
+    const unsub = wsManager.subscribe((newEvent) => {
+      setData((prev) => (prev ? [newEvent, ...prev].slice(0, 200) : [newEvent]));
+    });
+    return () => {
+      unsub();
+    };
+  }, [setData]);
+
+  return { events: events || [], loading, error, refetch };
+}
+
+// Stats
+export function useStats() {
+  return useApiData<Stats>(() => api.getStats());
+}
+
+// Alerts
+export function useAlerts() {
+  const result = useApiData<Alert[]>(() => api.getAlerts());
+  const dismiss = useCallback(async (id: string) => {
+    await api.dismissAlert(id);
+    result.refetch();
+  }, [result]);
+  return { ...result, dismiss };
+}
+
+// Entities
+export function useEntities(type?: string) {
+  return useApiData<TrackedEntity[]>(() => api.getEntities(type), [type]);
+}
+
+// Trends
+export function useTrends(range = "7d") {
+  return useApiData<TrendData>(() => api.getTrends(range), [range]);
+}
+
+// Sources
+export function useSourceStatus() {
+  return useApiData<SourceStatus[]>(() => api.getSourceStatus());
+}
+
+// Search
+export function useSearch() {
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const search = useCallback((q: string) => {
+    setQuery(q);
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    if (!q.trim()) {
+      setResults([]);
+      return;
+    }
+    debounceRef.current = setTimeout(async () => {
+      setLoading(true);
+      try {
+        const data = await api.searchEvents(q);
+        setResults(data);
+      } catch {
+        setResults([]);
+      } finally {
+        setLoading(false);
+      }
+    }, 300);
+  }, []);
+
+  return { query, search, results, loading };
+}
+
+// WebSocket connection status
+export function useConnectionStatus() {
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+    const check = setInterval(() => {
+      setConnected(wsManager.isConnected);
+    }, 1000);
+    return () => clearInterval(check);
+  }, []);
+
+  return connected;
+}
