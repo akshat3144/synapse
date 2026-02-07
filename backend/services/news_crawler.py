@@ -182,16 +182,18 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
     events = []
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
-            query = '(pharmaceutical OR "FDA" OR "drug" OR biotech OR "clinical trial") AND (pharma OR health OR medicine)'
+            query = '(pharmaceutical OR "FDA approval" OR "drug recall" OR "clinical trial" OR biotech OR pharma) AND (health OR medicine OR drug)'
+            # Use `from` param — 7-day rolling window to catch articles we haven't seen
+            from_date = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S")
             params = {
                 "q": query,
                 "apiKey": settings.news_api_key,
                 "language": "en",
                 "sortBy": "publishedAt",
-                "pageSize": min(limit * 2, 50),  # fetch extra, filter later
-                "domains": PHARMA_DOMAINS,
+                "pageSize": min(limit * 3, 100),  # fetch extra, filter later
+                "from": from_date,
             }
-            logger.info(f"[NewsAPI] GET {NEWSAPI_URL} | domains={PHARMA_DOMAINS[:60]}...")
+            logger.info(f"[NewsAPI] GET {NEWSAPI_URL} | from={from_date}")
             resp = await client.get(NEWSAPI_URL, params=params)
             logger.info(f"[NewsAPI] Response {resp.status_code} ({resp.elapsed.total_seconds():.1f}s)")
             if resp.status_code != 200:
@@ -257,11 +259,15 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
 async def poll_news():
     """Main polling function called by scheduler."""
     logger.info("Polling NewsAPI for pharma news...")
-    news_events = await fetch_pharma_news(limit=10)
+    news_events = await fetch_pharma_news(limit=15)
 
     new_count = 0
     for event in news_events:
-        if not store.event_title_exists(event.title):
+        # Dedup by URL (unique per article) instead of title
+        if event.url and not store.event_url_exists(event.url):
+            store.add_event(event)
+            new_count += 1
+        elif not event.url and not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 

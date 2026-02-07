@@ -2,7 +2,7 @@
 
 import httpx
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import List
 
 from models import Event, EventType, SourceType, Sentiment, Entity, EntityType
@@ -22,11 +22,14 @@ async def fetch_clinical_trials(limit: int = 10) -> List[Event]:
     events = []
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
+            # Only fetch studies updated in the last 7 days
+            since = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%d")
             params = {
                 "format": "json",
                 "pageSize": limit,
                 "sort": "LastUpdatePostDate:desc",
                 "query.term": "pharmaceutical OR drug OR therapy",
+                "filter.advanced": f"AREA[LastUpdatePostDate]RANGE[{since},MAX]",
             }
             logger.info(f"[ClinicalTrials] GET {CT_API_BASE}")
             resp = await client.get(CT_API_BASE, params=params)
@@ -87,11 +90,15 @@ async def fetch_clinical_trials(limit: int = 10) -> List[Event]:
 async def poll_clinical_trials():
     """Main polling function called by scheduler."""
     logger.info("Polling ClinicalTrials.gov...")
-    trial_events = await fetch_clinical_trials(limit=5)
+    trial_events = await fetch_clinical_trials(limit=15)
 
     new_count = 0
     for event in trial_events:
-        if not store.event_title_exists(event.title):
+        # Dedup by URL (contains unique NCT ID) instead of title
+        if event.url and not store.event_url_exists(event.url):
+            store.add_event(event)
+            new_count += 1
+        elif not event.url and not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 
