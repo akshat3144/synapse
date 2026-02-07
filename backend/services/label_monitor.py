@@ -45,6 +45,8 @@ async def fetch_label_updates(limit: int = 10) -> List[Event]:
                 brand_names = openfda.get("brand_name", [])
                 generic_names = openfda.get("generic_name", [])
                 manufacturer = openfda.get("manufacturer_name", [])
+                spl_set_id = openfda.get("spl_set_id", [""])[0] if openfda.get("spl_set_id") else result.get("set_id", "")
+                effective_time = result.get("effective_time", "")
 
                 brand = brand_names[0] if brand_names else ""
                 generic = generic_names[0] if generic_names else ""
@@ -64,6 +66,8 @@ async def fetch_label_updates(limit: int = 10) -> List[Event]:
                 title = f"Label Update: {drug_display}"
                 if mfr:
                     title += f" ({mfr})"
+                if effective_time:
+                    title += f" [{effective_time}]"
 
                 sections_changed = []
                 if indications:
@@ -76,12 +80,20 @@ async def fetch_label_updates(limit: int = 10) -> List[Event]:
                     sections_changed.append("dosage")
 
                 summary = f"FDA label update for {drug_display}."
+                if mfr:
+                    summary += f" Manufacturer: {mfr}."
+                if effective_time and len(effective_time) >= 8:
+                    summary += f" Effective: {effective_time[:4]}-{effective_time[4:6]}-{effective_time[6:8]}."
                 if sections_changed:
-                    summary += f" Sections: {', '.join(sections_changed)}."
-                if indications:
-                    summary += f" Indications: {indications[:150]}..."
+                    summary += f" Updated sections: {', '.join(sections_changed)}."
                 if boxed_warning:
-                    summary += f" ⚠ Boxed Warning present."
+                    summary += f" ⚠ BOXED WARNING: {boxed_warning[:200]}."
+                if warnings and not boxed_warning:
+                    summary += f" Warnings: {warnings[:200]}."
+                if indications:
+                    summary += f" Indications: {indications[:250]}."
+                if dosage:
+                    summary += f" Dosage: {dosage[:150]}."
 
                 # Determine sentiment
                 sentiment = Sentiment.NEUTRAL
@@ -100,6 +112,9 @@ async def fetch_label_updates(limit: int = 10) -> List[Event]:
                 if boxed_warning:
                     relevance = 0.95
 
+                # Use FDA JSON API URL directly (human-readable pages may be invalid)
+                label_url = f"https://api.fda.gov/drug/label.json?search=set_id:{spl_set_id}" if spl_set_id else ""
+
                 event = Event(
                     title=title,
                     summary=summary[:500],
@@ -108,7 +123,7 @@ async def fetch_label_updates(limit: int = 10) -> List[Event]:
                     sentiment=sentiment,
                     entities=entities,
                     relevance_score=relevance,
-                    url="https://labels.fda.gov/",
+                    url=label_url,
                     raw_data={
                         "brand_name": brand,
                         "generic_name": generic,
@@ -132,7 +147,11 @@ async def poll_labels():
 
     new_count = 0
     for event in label_events:
-        if not store.event_title_exists(event.title):
+        # Dedup by URL (unique per label SPL set ID) instead of title
+        if event.url and not store.event_url_exists(event.url):
+            store.add_event(event)
+            new_count += 1
+        elif not event.url and not store.event_title_exists(event.title):
             store.add_event(event)
             new_count += 1
 
