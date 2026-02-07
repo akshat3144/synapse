@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from models import (
     Event, Alert, AlertRule, TrackedEntity, SourceStatus,
     EventType, SourceType, Sentiment, EntityType, Entity,
-    AlertSeverity
+    AlertSeverity, MarketingBrief, SignalCluster
 )
 
 
@@ -18,6 +18,8 @@ class DataStore:
         self.alert_rules: List[AlertRule] = []
         self.entities: List[TrackedEntity] = []
         self.sources: List[SourceStatus] = []
+        self.briefs: List[MarketingBrief] = []
+        self.clusters: List[SignalCluster] = []
         self._init_sources()
         self._init_seed_entities()
         self._init_seed_data()
@@ -394,6 +396,20 @@ class DataStore:
             "avg_response_time": "< 60s",
             "events_trend": trend,
         }
+
+    # --- Briefs ---
+
+    def add_brief(self, brief: MarketingBrief):
+        self.briefs.insert(0, brief)
+
+    def get_briefs(self, limit: int = 20) -> List[MarketingBrief]:
+        return self.briefs[:limit]
+
+    def get_brief_by_id(self, brief_id: str) -> Optional[MarketingBrief]:
+        for b in self.briefs:
+            if b.id == brief_id:
+                return b
+        return None
 
     # --- Internal ---
 
