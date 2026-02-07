@@ -9,6 +9,8 @@ from config import settings
 from services.fda_monitor import poll_fda
 from services.news_crawler import poll_news
 from services.clinical_trials import poll_clinical_trials
+from services.label_monitor import poll_labels
+from services.brief_generator import agentic_scan
 from ws_manager import ws_manager
 from store import store
 
@@ -52,6 +54,20 @@ async def poll_clinical_trials_job():
     await _poll_and_broadcast(poll_clinical_trials, "ClinicalTrials.gov")
 
 
+async def poll_labels_job():
+    await _poll_and_broadcast(poll_labels, "FDA Labels")
+
+
+async def agentic_scan_job():
+    """Agentic scan: detect signal clusters and auto-generate marketing briefs."""
+    try:
+        count = await agentic_scan()
+        if count > 0:
+            logger.info(f"\U0001f916 Agentic scan produced {count} new briefs")
+    except Exception as e:
+        logger.error(f"Error in agentic scan: {e}")
+
+
 def start_scheduler():
     """Start the background scheduler with configured intervals."""
     scheduler.add_job(
@@ -78,11 +94,29 @@ def start_scheduler():
         replace_existing=True,
     )
 
+    scheduler.add_job(
+        poll_labels_job,
+        IntervalTrigger(seconds=settings.fda_poll_interval),
+        id="label_poll",
+        name="FDA Label Monitor",
+        replace_existing=True,
+    )
+
+    scheduler.add_job(
+        agentic_scan_job,
+        IntervalTrigger(seconds=600),  # Every 10 minutes
+        id="agentic_scan",
+        name="Agentic Brief Generator",
+        replace_existing=True,
+    )
+
     scheduler.start()
     logger.info("Scheduler started with intervals: "
                 f"FDA={settings.fda_poll_interval}s, "
                 f"News={settings.news_poll_interval}s, "
-                f"ClinicalTrials={settings.clinical_trials_poll_interval}s")
+                f"ClinicalTrials={settings.clinical_trials_poll_interval}s, "
+                f"Labels={settings.fda_poll_interval}s, "
+                f"AgenticScan=600s")
 
 
 def stop_scheduler():

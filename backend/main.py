@@ -7,7 +7,7 @@ from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import settings
-from routes import events, alerts, entities, sources
+from routes import events, alerts, entities, sources, briefs
 from ws_manager import ws_manager
 from scheduler import start_scheduler, stop_scheduler
 
@@ -53,6 +53,7 @@ app.include_router(events.router)
 app.include_router(alerts.router)
 app.include_router(entities.router)
 app.include_router(sources.router)
+app.include_router(briefs.router)
 
 
 # WebSocket endpoint
