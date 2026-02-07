@@ -3,16 +3,16 @@ import { useEntities } from "@/lib/hooks";
 import { useState } from "react";
 import { LoadingSkeleton } from "@/components/shared/loading";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Building2, Pill, FlaskConical } from "lucide-react";
+import { Building2, Pill } from "lucide-react";
 import { cn, formatRelativeTime } from "@/lib/utils";
 import { motion } from "framer-motion";
 import * as api from "@/lib/api";
+import Link from "next/link";
 
 const ENTITY_TYPES = [
   { value: undefined, label: "All", icon: Building2 },
   { value: "company", label: "Companies", icon: Building2 },
   { value: "drug", label: "Drugs", icon: Pill },
-  { value: "disease", label: "Diseases", icon: FlaskConical },
 ];
 
 export default function EntitiesPage() {
@@ -75,7 +75,6 @@ export default function EntitiesPage() {
             >
               <option value="company">Company</option>
               <option value="drug">Drug</option>
-              <option value="disease">Disease</option>
             </select>
           </div>
           <button
@@ -117,9 +116,7 @@ export default function EntitiesPage() {
             const typeIcon =
               entity.type === "drug"
                 ? Pill
-                : entity.type === "disease"
-                  ? FlaskConical
-                  : Building2;
+                : Building2;
             const TypeIcon = typeIcon;
 
             return (
@@ -128,8 +125,11 @@ export default function EntitiesPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
-                className="glass-card p-4 hover:glow-cyan transition-all"
               >
+                <Link
+                  href={`/entities/${entity.id}`}
+                  className="glass-card p-4 hover:glow-cyan transition-all block cursor-pointer"
+                >
                 <div className="flex items-start gap-3">
                   <div className="p-2 rounded-lg bg-accent/10">
                     <TypeIcon className="w-4 h-4 text-accent" />
@@ -153,6 +153,7 @@ export default function EntitiesPage() {
                     </div>
                   </div>
                 </div>
+                </Link>
               </motion.div>
             );
           })}
