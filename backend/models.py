@@ -20,8 +20,6 @@ class SourceType(str, Enum):
     FDA = "fda"
     NEWS = "news"
     CLINICAL_TRIALS = "clinical_trials"
-    SEC = "sec"
-    PR = "press_release"
 
 
 class Sentiment(str, Enum):

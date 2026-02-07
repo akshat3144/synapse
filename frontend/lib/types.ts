@@ -11,9 +11,7 @@ export type EventType =
 export type SourceType =
   | "fda"
   | "news"
-  | "clinical_trials"
-  | "sec"
-  | "press_release";
+  | "clinical_trials";
 export type Sentiment = "positive" | "negative" | "neutral";
 export type EntityType = "company" | "drug" | "disease";
 export type AlertSeverity = "critical" | "high" | "medium" | "low";

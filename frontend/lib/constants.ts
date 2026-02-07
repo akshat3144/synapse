@@ -54,6 +54,4 @@ export const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
   fda: { label: "FDA", color: "text-blue-400" },
   news: { label: "News", color: "text-amber-400" },
   clinical_trials: { label: "ClinicalTrials.gov", color: "text-teal-400" },
-  sec: { label: "SEC", color: "text-violet-400" },
-  press_release: { label: "Press Release", color: "text-pink-400" },
 };

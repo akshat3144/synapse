@@ -247,11 +247,10 @@ synapse/
 │   │   ├── alerts/page.tsx        # Alert management + rule creation
 │   │   ├── trends/page.tsx        # Trend analytics with configurable range
 │   │   ├── entities/page.tsx      # Tracked entity management
-│   │   └── settings/page.tsx      # System config + source status
 │   │
 │   ├── components/
 │   │   ├── layout/                # App shell components
-│   │   │   ├── sidebar.tsx        # Navigation sidebar (7 items)
+│   │   │   ├── sidebar.tsx        # Navigation sidebar (6 items)
 │   │   │   ├── header.tsx         # Search bar + connection indicator
 │   │   │   └── status-bar.tsx     # Bottom bar with live event count
 │   │   │
@@ -435,7 +434,6 @@ This is what makes Synapse truly **agentic** — it doesn't wait for a human to 
 | **Alerts**    | `/alerts`   | Alert list with dismiss, rule creation (keyword + event type + severity filter)                   |
 | **Trends**    | `/trends`   | Configurable trend analytics (7d/14d/30d), event volume, sentiment, top entities                  |
 | **Entities**  | `/entities` | Tracked companies and drugs with sentiment and mention counts, add new entities                   |
-| **Settings**  | `/settings` | System info, data source status, API endpoint reference                                           |
 
 ---
 

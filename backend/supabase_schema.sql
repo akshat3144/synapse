@@ -71,9 +71,7 @@ CREATE TABLE IF NOT EXISTS source_status (
 INSERT INTO source_status (source_type, name, active, status) VALUES
     ('fda',             'openFDA',             TRUE,  'connected'),
     ('news',            'NewsAPI',             TRUE,  'connected'),
-    ('clinical_trials', 'ClinicalTrials.gov',  TRUE,  'connected'),
-    ('sec',             'SEC EDGAR',           FALSE, 'disabled'),
-    ('press_release',   'PR Newswire',         FALSE, 'disabled')
+    ('clinical_trials', 'ClinicalTrials.gov',  TRUE,  'connected')
 ON CONFLICT (source_type) DO NOTHING;
 
 -- 6) Signal Clusters

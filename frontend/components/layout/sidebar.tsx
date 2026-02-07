@@ -9,7 +9,6 @@ import {
   Bell,
   TrendingUp,
   Building2,
-  Settings,
   ChevronLeft,
   ChevronRight,
   Zap,
@@ -23,7 +22,6 @@ const NAV_ITEMS = [
   { href: "/alerts", icon: Bell, label: "Alerts" },
   { href: "/trends", icon: TrendingUp, label: "Trends" },
   { href: "/entities", icon: Building2, label: "Entities" },
-  { href: "/settings", icon: Settings, label: "Settings" },
 ];
 
 export function Sidebar() {

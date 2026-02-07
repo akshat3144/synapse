@@ -582,8 +582,6 @@ class _InMemoryFallback:
             SourceStatus(name="openFDA", source_type=SourceType.FDA),
             SourceStatus(name="NewsAPI", source_type=SourceType.NEWS),
             SourceStatus(name="ClinicalTrials.gov", source_type=SourceType.CLINICAL_TRIALS),
-            SourceStatus(name="SEC EDGAR", source_type=SourceType.SEC, active=False, status="disabled"),
-            SourceStatus(name="PR Newswire", source_type=SourceType.PR, active=False, status="disabled"),
         ]
 
     def add_event(self, event: Event):
