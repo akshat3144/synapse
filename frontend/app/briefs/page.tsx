@@ -127,24 +127,12 @@ export default function BriefsPage() {
           Severity
         </span>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-red-500" />
-          <span className="text-muted">Critical</span>
-        </div>
-        <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-orange-500" />
           <span className="text-muted">High</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-yellow-500" />
-          <span className="text-muted">Medium</span>
-        </div>
-        <div className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-slate-400" />
           <span className="text-muted">Low</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-purple-400" />
-          <span className="text-muted">Auto-generated</span>
         </div>
       </div>
 
@@ -161,7 +149,7 @@ export default function BriefsPage() {
             </span>
           </div>
           <div className="flex gap-2 flex-wrap">
-            {clusters.slice(0, 5).map((cluster) => (
+            {clusters.map((cluster) => (
               <button
                 key={cluster.id}
                 onClick={() =>

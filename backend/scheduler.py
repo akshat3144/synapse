@@ -109,7 +109,7 @@ def start_scheduler():
 
     scheduler.add_job(
         agentic_scan_job,
-        IntervalTrigger(seconds=600),  # Every 10 minutes
+        IntervalTrigger(seconds=1200),  # Every 20 minutes
         id="agentic_scan",
         name="Agentic Brief Generator",
         replace_existing=True,
@@ -122,7 +122,7 @@ def start_scheduler():
                 f"News={settings.news_poll_interval}s, "
                 f"ClinicalTrials={settings.clinical_trials_poll_interval}s, "
                 f"Labels={settings.fda_poll_interval}s, "
-                f"AgenticScan=600s")
+                f"AgenticScan=1200s")
 
 
 def stop_scheduler():
