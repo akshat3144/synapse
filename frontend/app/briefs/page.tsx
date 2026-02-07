@@ -51,14 +51,14 @@ export default function BriefsPage() {
   const handleGenerate = useCallback(async () => {
     setGenerating(true);
     try {
-      await api.generateBrief();
+      await api.generateBrief(selectedCluster?.event_ids);
       refetch();
     } catch (e) {
       console.error("Failed to generate brief:", e);
     } finally {
       setGenerating(false);
     }
-  }, [refetch]);
+  }, [refetch, selectedCluster]);
 
   const handleScan = useCallback(async () => {
     setScanning(true);
