@@ -1,22 +1,22 @@
-"""LLM Summarizer — uses OpenAI GPT to summarize and classify events."""
+"""LLM Summarizer — uses Groq (Llama 3.3 70B) to summarize and classify events."""
 
 import logging
 import json
 from typing import Optional
 
-from openai import AsyncOpenAI
+from groq import AsyncGroq
 from config import settings
 from models import Event, EventType, Sentiment
 
 logger = logging.getLogger("synapse.summarizer")
 
-client: Optional[AsyncOpenAI] = None
+client: Optional[AsyncGroq] = None
 
 
-def _get_client() -> Optional[AsyncOpenAI]:
+def _get_client() -> Optional[AsyncGroq]:
     global client
-    if client is None and settings.openai_api_key:
-        client = AsyncOpenAI(api_key=settings.openai_api_key)
+    if client is None and settings.groq_api_key:
+        client = AsyncGroq(api_key=settings.groq_api_key)
     return client
 
 
@@ -48,7 +48,7 @@ async def summarize_event(title: str, raw_text: str) -> dict:
 
     try:
         response = await ai.chat.completions.create(
-            model="gpt-4o-mini",
+            model="llama-3.3-70b-versatile",
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": f"Title: {title}\n\nContent: {raw_text[:2000]}"}

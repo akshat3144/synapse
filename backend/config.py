@@ -4,7 +4,7 @@ from typing import Optional
 
 class Settings(BaseSettings):
     # API Keys
-    openai_api_key: str = ""
+    groq_api_key: str = ""
     news_api_key: str = ""
 
     # Server
