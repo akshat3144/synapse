@@ -26,15 +26,15 @@ export const EVENT_TYPE_CONFIG: Record<
   },
   clinical_trial: {
     label: "Clinical Trial",
-    color: "text-cyan-400",
-    bg: "bg-cyan-500/20",
+    color: "text-fuchsia-400",
+    bg: "bg-fuchsia-500/20",
   },
   label_change: {
     label: "Label Change",
-    color: "text-amber-400",
-    bg: "bg-amber-500/20",
+    color: "text-pink-400",
+    bg: "bg-pink-500/20",
   },
-  news: { label: "News", color: "text-slate-400", bg: "bg-slate-500/20" },
+  news: { label: "News", color: "text-zinc-400", bg: "bg-zinc-500/20" },
 };
 
 export const SENTIMENT_CONFIG: Record<
@@ -47,11 +47,11 @@ export const SENTIMENT_CONFIG: Record<
     bg: "bg-emerald-500/20",
   },
   negative: { label: "Negative", color: "text-red-400", bg: "bg-red-500/20" },
-  neutral: { label: "Neutral", color: "text-slate-400", bg: "bg-slate-500/20" },
+  neutral: { label: "Neutral", color: "text-zinc-400", bg: "bg-zinc-500/20" },
 };
 
 export const SOURCE_CONFIG: Record<string, { label: string; color: string }> = {
   fda: { label: "FDA", color: "text-blue-400" },
-  news: { label: "News", color: "text-amber-400" },
-  clinical_trials: { label: "ClinicalTrials.gov", color: "text-teal-400" },
+  news: { label: "News", color: "text-fuchsia-400" },
+  clinical_trials: { label: "ClinicalTrials.gov", color: "text-fuchsia-400" },
 };

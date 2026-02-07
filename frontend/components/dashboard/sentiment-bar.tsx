@@ -11,7 +11,7 @@ interface SentimentBarProps {
 
 const SENTIMENT_CONFIG = {
   positive: { color: "#10b981", bg: "rgba(16, 185, 129, 0.1)", border: "rgba(16, 185, 129, 0.2)", icon: TrendingUp, label: "Positive" },
-  neutral: { color: "#64748b", bg: "rgba(100, 116, 139, 0.1)", border: "rgba(100, 116, 139, 0.2)", icon: Minus, label: "Neutral" },
+  neutral: { color: "#71717a", bg: "rgba(113, 113, 122, 0.1)", border: "rgba(113, 113, 122, 0.2)", icon: Minus, label: "Neutral" },
   negative: { color: "#ef4444", bg: "rgba(239, 68, 68, 0.1)", border: "rgba(239, 68, 68, 0.2)", icon: TrendingDown, label: "Negative" },
 } as const;
 
@@ -76,7 +76,7 @@ export function SentimentBar({ data, loading }: SentimentBarProps) {
               className="h-full transition-all duration-700 ease-out"
               style={{
                 width: `${pct(totals.neutral)}%`,
-                background: `linear-gradient(90deg, #475569, #64748b)`,
+                background: `linear-gradient(90deg, #52525b, #71717a)`,
               }}
             />
             <div

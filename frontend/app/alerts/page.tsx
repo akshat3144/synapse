@@ -13,7 +13,7 @@ const SEVERITY_CONFIG: Record<
 > = {
   critical: { icon: AlertTriangle, color: "text-red-400", bg: "bg-red-500/20" },
   high: { icon: AlertCircle, color: "text-orange-400", bg: "bg-orange-500/20" },
-  medium: { icon: Info, color: "text-amber-400", bg: "bg-amber-500/20" },
+  medium: { icon: Info, color: "text-pink-400", bg: "bg-pink-500/20" },
   low: { icon: Info, color: "text-blue-400", bg: "bg-blue-500/20" },
 };
 
@@ -61,7 +61,7 @@ export default function AlertsPage() {
                           : alert.severity === "high"
                             ? "border-l-orange-500"
                             : alert.severity === "medium"
-                              ? "border-l-amber-500"
+                              ? "border-l-pink-500"
                               : "border-l-blue-500",
                       )}
                     >

@@ -36,35 +36,35 @@ export function TrendChart({ data, loading }: TrendChartProps) {
             <AreaChart data={chartData}>
               <defs>
                 <linearGradient id="colorCount" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#06b6d4" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#ff2d9b" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="#ff2d9b" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#1a1a1a" />
               <XAxis
                 dataKey="date"
-                tick={{ fontSize: 10, fill: "#64748b" }}
-                axisLine={{ stroke: "#1e293b" }}
+                tick={{ fontSize: 10, fill: "#71717a" }}
+                axisLine={{ stroke: "#1a1a1a" }}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 10, fill: "#64748b" }}
+                tick={{ fontSize: 10, fill: "#71717a" }}
                 axisLine={false}
                 tickLine={false}
               />
               <Tooltip
                 contentStyle={{
-                  background: "#0f172a",
-                  border: "1px solid #1e293b",
+                  background: "#0a0a0a",
+                  border: "1px solid #1a1a1a",
                   borderRadius: "8px",
                   fontSize: "12px",
-                  color: "#e2e8f0",
+                  color: "#e4e4e7",
                 }}
               />
               <Area
                 type="monotone"
                 dataKey="count"
-                stroke="#06b6d4"
+                stroke="#ff2d9b"
                 strokeWidth={2}
                 fill="url(#colorCount)"
               />

@@ -133,7 +133,7 @@ export default function BriefsPage() {
           <span className="text-muted">Porter&apos;s 5 Forces</span>
         </div>
         <div className="flex items-center gap-1.5">
-          <Crosshair className="w-3 h-3 text-cyan-400" />
+          <Crosshair className="w-3 h-3 text-fuchsia-400" />
           <span className="text-muted">Situation Analysis</span>
         </div>
       </div>
@@ -241,7 +241,7 @@ function BriefCard({
     sa?.window_of_action === "immediate"
       ? "text-red-400 bg-red-500/10 border-red-500/30"
       : sa?.window_of_action === "near-term"
-        ? "text-amber-400 bg-amber-500/10 border-amber-500/30"
+        ? "text-pink-400 bg-pink-500/10 border-pink-500/30"
         : "text-blue-400 bg-blue-500/10 border-blue-500/30";
 
   const horizonIcon =
@@ -310,7 +310,7 @@ function BriefCard({
                 </span>
               )}
               {brief.action_priorities?.length > 0 && (
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400 font-medium">
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-fuchsia-500/10 text-fuchsia-400 font-medium">
                   {brief.action_priorities.length} Actions
                 </span>
               )}

@@ -11,13 +11,13 @@ import type { TrendData } from "@/lib/types";
 import { CardSkeleton } from "@/components/shared/loading";
 
 const COLORS = [
-  { fill: "#06b6d4", glow: "rgba(6, 182, 212, 0.25)" },
-  { fill: "#10b981", glow: "rgba(16, 185, 129, 0.25)" },
-  { fill: "#f59e0b", glow: "rgba(245, 158, 11, 0.25)" },
-  { fill: "#ef4444", glow: "rgba(239, 68, 68, 0.25)" },
-  { fill: "#8b5cf6", glow: "rgba(139, 92, 246, 0.25)" },
-  { fill: "#ec4899", glow: "rgba(236, 72, 153, 0.25)" },
-  { fill: "#64748b", glow: "rgba(100, 116, 139, 0.25)" },
+  { fill: "#ff2d9b", glow: "rgba(255, 45, 155, 0.25)" },
+  { fill: "#a855f7", glow: "rgba(168, 85, 247, 0.25)" },
+  { fill: "#38bdf8", glow: "rgba(56, 189, 248, 0.25)" },
+  { fill: "#22d3ee", glow: "rgba(34, 211, 238, 0.25)" },
+  { fill: "#f472b6", glow: "rgba(244, 114, 182, 0.25)" },
+  { fill: "#818cf8", glow: "rgba(129, 140, 248, 0.25)" },
+  { fill: "#52525b", glow: "rgba(82, 82, 91, 0.25)" },
 ];
 
 interface CategoryBreakdownProps {
@@ -33,10 +33,10 @@ const ActiveShape = (props: any) => {
   } = props;
   return (
     <g>
-      <text x={cx} y={cy - 8} textAnchor="middle" fill="#e2e8f0" fontSize={16} fontWeight={700}>
+      <text x={cx} y={cy - 8} textAnchor="middle" fill="#e4e4e7" fontSize={16} fontWeight={700}>
         {(percent * 100).toFixed(0)}%
       </text>
-      <text x={cx} y={cy + 12} textAnchor="middle" fill="#94a3b8" fontSize={11} className="capitalize">
+      <text x={cx} y={cy + 12} textAnchor="middle" fill="#a1a1aa" fontSize={11} className="capitalize">
         {payload.name.replace(/_/g, " ")}
       </text>
       <Sector
@@ -104,8 +104,7 @@ export function CategoryBreakdown({ data, loading }: CategoryBreakdownProps) {
                   paddingAngle={3}
                   dataKey="value"
                   stroke="none"
-                  activeIndex={activeIndex >= 0 ? activeIndex : undefined}
-                  activeShape={ActiveShape}
+                  activeShape={activeIndex >= 0 ? ActiveShape : undefined}
                   onMouseEnter={onEnter}
                   onMouseLeave={onLeave}
                   animationBegin={0}
@@ -149,10 +148,11 @@ export function CategoryBreakdown({ data, loading }: CategoryBreakdownProps) {
                   >
                     <div className="flex items-center gap-2">
                       <span
-                        className="w-2 h-2 rounded-full ring-2 ring-offset-1 ring-offset-transparent"
+                        className="w-2 h-2 rounded-full"
                         style={{
                           background: color.fill,
-                          ringColor: color.fill,
+                          outline: `2px solid ${color.fill}`,
+                          outlineOffset: "1px",
                           boxShadow: isActive ? `0 0 6px ${color.fill}` : "none",
                         }}
                       />

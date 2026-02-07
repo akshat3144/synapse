@@ -73,7 +73,7 @@ export default function BriefDetailPage() {
     sa?.window_of_action === "immediate"
       ? "text-red-400 bg-red-500/10 border-red-500/30"
       : sa?.window_of_action === "near-term"
-        ? "text-amber-400 bg-amber-500/10 border-amber-500/30"
+        ? "text-pink-400 bg-pink-500/10 border-pink-500/30"
         : "text-blue-400 bg-blue-500/10 border-blue-500/30";
 
   return (
@@ -412,8 +412,8 @@ function InfoCard({
   if (!content) return null;
 
   const colors: Record<string, string> = {
-    cyan: "border-cyan-500/20 bg-cyan-500/5",
-    amber: "border-amber-500/20 bg-amber-500/5",
+    cyan: "border-fuchsia-500/20 bg-fuchsia-500/5",
+    amber: "border-pink-500/20 bg-pink-500/5",
     red: "border-red-500/20 bg-red-500/5",
     blue: "border-blue-500/20 bg-blue-500/5",
     purple: "border-purple-500/20 bg-purple-500/5",
@@ -421,8 +421,8 @@ function InfoCard({
   };
 
   const labelColors: Record<string, string> = {
-    cyan: "text-cyan-400",
-    amber: "text-amber-400",
+    cyan: "text-fuchsia-400",
+    amber: "text-pink-400",
     red: "text-red-400",
     blue: "text-blue-400",
     purple: "text-purple-400",
@@ -474,16 +474,16 @@ function SWOTQuadrant({
       dot: "bg-red-400",
     },
     cyan: {
-      bg: "bg-cyan-500/5",
-      border: "border-cyan-500/20",
-      text: "text-cyan-400",
-      dot: "bg-cyan-400",
+      bg: "bg-fuchsia-500/5",
+      border: "border-fuchsia-500/20",
+      text: "text-fuchsia-400",
+      dot: "bg-fuchsia-400",
     },
     amber: {
-      bg: "bg-amber-500/5",
-      border: "border-amber-500/20",
-      text: "text-amber-400",
-      dot: "bg-amber-400",
+      bg: "bg-pink-500/5",
+      border: "border-pink-500/20",
+      text: "text-pink-400",
+      dot: "bg-pink-400",
     },
   };
 
@@ -547,7 +547,7 @@ function PorterForceCard({
     force.force_intensity === "high"
       ? "text-red-400 bg-red-500/10 border-red-500/30"
       : force.force_intensity === "moderate"
-        ? "text-amber-400 bg-amber-500/10 border-amber-500/30"
+        ? "text-pink-400 bg-pink-500/10 border-pink-500/30"
         : "text-emerald-400 bg-emerald-500/10 border-emerald-500/30";
 
   return (
@@ -636,7 +636,7 @@ function ActionPriorityRow({
     priority.timeframe === "immediate"
       ? "text-red-400 bg-red-500/10 border-red-500/30"
       : priority.timeframe === "near-term"
-        ? "text-amber-400 bg-amber-500/10 border-amber-500/30"
+        ? "text-pink-400 bg-pink-500/10 border-pink-500/30"
         : "text-blue-400 bg-blue-500/10 border-blue-500/30";
 
   return (
@@ -672,7 +672,7 @@ function ActionPriorityRow({
 
 const GTM_TABS = [
   { key: "immediate_actions", label: "Immediate", sublabel: "0-30 days", color: "text-red-400 border-red-500" },
-  { key: "short_term_plan", label: "Short-Term", sublabel: "1-6 months", color: "text-yellow-400 border-yellow-500" },
+  { key: "short_term_plan", label: "Short-Term", sublabel: "1-6 months", color: "text-pink-400 border-pink-500" },
   { key: "long_term_plan", label: "Long-Term", sublabel: "6-18 months", color: "text-emerald-400 border-emerald-500" },
 ] as const;
 

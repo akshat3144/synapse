@@ -5,8 +5,8 @@ import type { Sentiment } from "@/lib/types";
 export function SentimentBadge({ sentiment }: { sentiment: Sentiment }) {
   const config = SENTIMENT_CONFIG[sentiment] || {
     label: sentiment,
-    color: "text-slate-400",
-    bg: "bg-slate-500/20",
+    color: "text-zinc-400",
+    bg: "bg-zinc-500/20",
   };
   return (
     <span
