@@ -226,9 +226,10 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
                 entities = _extract_entities(title, description)
 
                 created_at = datetime.now(timezone.utc)
+                published_at = None
                 if published:
                     try:
-                        created_at = datetime.fromisoformat(published.replace("Z", "+00:00"))
+                        published_at = datetime.fromisoformat(published.replace("Z", "+00:00"))
                     except:
                         pass
 
@@ -241,7 +242,7 @@ async def fetch_pharma_news(limit: int = 10) -> List[Event]:
                     entities=entities,
                     relevance_score=0.6 + (0.1 * len(entities)),
                     url=url,
-                    raw_data=article,
+                    raw_data={**article, "published_at": published_at.isoformat() if published_at else None},
                     created_at=created_at,
                 )
                 if len(events) >= limit:

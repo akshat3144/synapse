@@ -20,10 +20,10 @@ export function StatusBar() {
         <div className="flex items-center gap-1.5">
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              connected ? "bg-emerald-400" : "bg-red-400"
+              connected ? "bg-emerald-400 animate-pulse" : "bg-red-400"
             }`}
           />
-          <span>{connected ? "Connected" : "Disconnected"}</span>
+          <span>{connected ? "Connected" : "Reconnecting…"}</span>
         </div>
         <div className="hidden sm:flex items-center gap-1.5">
           <Activity className="w-3 h-3" />

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 from typing import List, Optional
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 
 from supabase import create_client, Client
 
@@ -442,14 +442,16 @@ class DataStore:
         if not self.sb:
             return self._fallback.get_stats()
 
-        today = date.today()
-        today_start = datetime.combine(today, datetime.min.time()).isoformat()
+        # Use local time so "past 24h" and trend days align with user's clock
+        local_now = datetime.now().astimezone()  # timezone-aware local time
+        last_24h = (local_now - timedelta(hours=24)).astimezone(timezone.utc).isoformat()
+        today = local_now.date()
 
-        # Events today
+        # Events in the past 24 hours (local time)
         today_events = (
             self._q("events")
             .select("id", count="exact")
-            .gte("created_at", today_start)
+            .gte("created_at", last_24h)
             .execute()
         )
 
@@ -469,12 +471,12 @@ class DataStore:
             .execute()
         )
 
-        # 7-day trend
+        # 7-day trend (local day boundaries converted to UTC for query)
         trend = []
         for i in range(6, -1, -1):
             d = today - timedelta(days=i)
-            d_start = datetime.combine(d, datetime.min.time()).isoformat()
-            d_end = datetime.combine(d + timedelta(days=1), datetime.min.time()).isoformat()
+            d_start = datetime.combine(d, datetime.min.time()).astimezone().astimezone(timezone.utc).isoformat()
+            d_end = datetime.combine(d + timedelta(days=1), datetime.min.time()).astimezone().astimezone(timezone.utc).isoformat()
             ct = (
                 self._q("events")
                 .select("id", count="exact")
@@ -736,14 +738,19 @@ class _InMemoryFallback:
                 return
 
     def get_stats(self):
-        today = date.today()
-        today_events = [e for e in self.events if e.created_at.date() == today]
+        # Use local time so "past 24h" and trend days align with user's clock
+        local_now = datetime.now().astimezone()
+        cutoff_24h = local_now - timedelta(hours=24)
+        today = local_now.date()
+        today_events = [e for e in self.events if e.created_at >= cutoff_24h]
         active_alerts = [a for a in self.alerts if not a.dismissed]
         active_sources = [s for s in self.sources if s.active]
         trend = []
         for i in range(6, -1, -1):
             d = today - timedelta(days=i)
-            count = len([e for e in self.events if e.created_at.date() == d])
+            d_start = datetime.combine(d, datetime.min.time()).astimezone()
+            d_end = datetime.combine(d + timedelta(days=1), datetime.min.time()).astimezone()
+            count = len([e for e in self.events if d_start <= e.created_at < d_end])
             trend.append(count)
         entity_names = set()
         for e in self.events:

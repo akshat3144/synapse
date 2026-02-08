@@ -2,15 +2,24 @@ import { WS_URL } from "./constants";
 import type { Event } from "./types";
 
 type EventHandler = (event: Event) => void;
+type StatusHandler = (connected: boolean) => void;
 
 class WebSocketManager {
   private ws: WebSocket | null = null;
   private handlers: Set<EventHandler> = new Set();
+  private statusHandlers: Set<StatusHandler> = new Set();
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private _isConnected = false;
 
   get isConnected() {
     return this._isConnected;
+  }
+
+  private setConnected(value: boolean) {
+    if (this._isConnected !== value) {
+      this._isConnected = value;
+      this.statusHandlers.forEach((h) => h(value));
+    }
   }
 
   connect() {
@@ -20,7 +29,7 @@ class WebSocketManager {
       this.ws = new WebSocket(WS_URL);
 
       this.ws.onopen = () => {
-        this._isConnected = true;
+        this.setConnected(true);
         console.log("[WS] Connected");
       };
 
@@ -36,13 +45,13 @@ class WebSocketManager {
       };
 
       this.ws.onclose = () => {
-        this._isConnected = false;
+        this.setConnected(false);
         console.log("[WS] Disconnected, reconnecting in 3s…");
         this.scheduleReconnect();
       };
 
       this.ws.onerror = () => {
-        this._isConnected = false;
+        this.setConnected(false);
         this.ws?.close();
       };
     } catch {
@@ -54,12 +63,17 @@ class WebSocketManager {
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.ws?.close();
     this.ws = null;
-    this._isConnected = false;
+    this.setConnected(false);
   }
 
   subscribe(handler: EventHandler) {
     this.handlers.add(handler);
     return () => this.handlers.delete(handler);
+  }
+
+  onStatusChange(handler: StatusHandler) {
+    this.statusHandlers.add(handler);
+    return () => this.statusHandlers.delete(handler);
   }
 
   private scheduleReconnect() {

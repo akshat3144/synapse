@@ -8,12 +8,7 @@ import { SentimentBar } from "@/components/dashboard/sentiment-bar";
 import { TopEntities } from "@/components/dashboard/top-entities";
 import { CardSkeleton } from "@/components/shared/loading";
 import { cn } from "@/lib/utils";
-import {
-  Activity,
-  Bell,
-  Radio,
-  Users,
-} from "lucide-react";
+import { Activity, Bell, Radio, Users } from "lucide-react";
 import {
   AreaChart,
   Area,
@@ -42,13 +37,15 @@ export default function DashboardPage() {
       {/* Page title */}
       <div>
         <h1 className="text-xl font-bold text-foreground">Dashboard</h1>
-        <p className="text-xs text-muted mt-0.5">Real-time pharma market intelligence</p>
+        <p className="text-xs text-muted mt-0.5">
+          Real-time pharma market intelligence
+        </p>
       </div>
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          title="Events Today"
+          title="Events (24h)"
           value={stats?.events_today ?? "—"}
           subtitle="Captured in last 24h"
           icon={Activity}

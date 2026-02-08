@@ -9,7 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from config import settings
 from routes import events, alerts, entities, sources, briefs
 from ws_manager import ws_manager
-from scheduler import start_scheduler, stop_scheduler
+from scheduler import start_scheduler, stop_scheduler, initial_poll
 
 # Logging
 logging.basicConfig(
@@ -27,6 +27,9 @@ async def lifespan(app: FastAPI):
     logger.info("  SYNAPSE — Always on. Always ahead.")
     logger.info("=" * 50)
     start_scheduler()
+    # Run an immediate poll so events are available right away
+    import asyncio
+    asyncio.create_task(initial_poll())
     yield
     stop_scheduler()
     logger.info("Synapse shutdown complete.")

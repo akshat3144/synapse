@@ -2,6 +2,7 @@
 
 import logging
 import asyncio
+from datetime import datetime, timezone
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 
@@ -68,9 +69,35 @@ async def agentic_scan_job():
         logger.error(f"Error in agentic scan: {e}")
 
 
+async def initial_poll():
+    """Run all source polls immediately on startup so data is available right away."""
+    logger.info("Running initial poll of all sources...")
+
+    async def _safe(name, fn):
+        try:
+            await fn()
+            return name, "ok"
+        except Exception as e:
+            logger.error(f"Initial poll error for {name}: {e}")
+            return name, f"error: {e}"
+
+    results = await asyncio.gather(
+        _safe("fda", poll_fda_job),
+        _safe("news", poll_news_job),
+        _safe("clinical_trials", poll_clinical_trials_job),
+        _safe("labels", poll_labels_job),
+    )
+    for name, status in results:
+        logger.info(f"  {name}: {status}")
+    logger.info(f"Initial poll complete — store has {len(store.events)} events")
+
+
 def start_scheduler():
     """Start the background scheduler with configured intervals."""
-    # misfire_grace_time ensures jobs still run even if an earlier poll delays them
+    # next_run_time=now ensures the FIRST poll fires immediately, not after
+    # waiting a full interval. Subsequent polls follow the interval.
+    _now = datetime.now()
+
     scheduler.add_job(
         poll_fda_job,
         IntervalTrigger(seconds=settings.fda_poll_interval),
@@ -78,6 +105,7 @@ def start_scheduler():
         name="FDA Monitor",
         replace_existing=True,
         misfire_grace_time=60,
+        next_run_time=_now,
     )
 
     scheduler.add_job(
@@ -87,6 +115,7 @@ def start_scheduler():
         name="News Crawler",
         replace_existing=True,
         misfire_grace_time=60,
+        next_run_time=_now,
     )
 
     scheduler.add_job(
@@ -96,6 +125,7 @@ def start_scheduler():
         name="Clinical Trials Monitor",
         replace_existing=True,
         misfire_grace_time=60,
+        next_run_time=_now,
     )
 
     scheduler.add_job(
@@ -105,6 +135,7 @@ def start_scheduler():
         name="FDA Label Monitor",
         replace_existing=True,
         misfire_grace_time=60,
+        next_run_time=_now,
     )
 
     scheduler.add_job(
