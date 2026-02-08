@@ -1,13 +1,11 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, Bell, Wifi, WifiOff } from "lucide-react";
-import { useConnectionStatus } from "@/lib/hooks";
+import { Search, Bell } from "lucide-react";
 
 export function Header() {
   const [searchValue, setSearchValue] = useState("");
   const router = useRouter();
-  const connected = useConnectionStatus();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,26 +35,6 @@ export function Header() {
 
       {/* Right side */}
       <div className="flex items-center gap-2 sm:gap-4">
-        {/* Live indicator */}
-        <div className="flex items-center gap-1.5 sm:gap-2 text-xs">
-          {connected ? (
-            <>
-              <Wifi className="w-3.5 h-3.5 text-emerald-400" />
-              <span className="text-emerald-400 font-medium hidden sm:inline">
-                LIVE
-              </span>
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-live-pulse" />
-            </>
-          ) : (
-            <>
-              <WifiOff className="w-3.5 h-3.5 text-red-400" />
-              <span className="text-red-400 font-medium hidden sm:inline">
-                OFFLINE
-              </span>
-            </>
-          )}
-        </div>
-
         {/* Alerts bell */}
         <button
           onClick={() => router.push("/alerts")}

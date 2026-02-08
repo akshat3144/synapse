@@ -149,44 +149,15 @@ export function useSearch() {
   return { query, search, results, loading };
 }
 
-// WebSocket connection status — event-driven with HTTP health fallback
+// WebSocket connection status
 export function useConnectionStatus() {
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-    // Immediately sync current state
-    setConnected(wsManager.isConnected);
-
-    // Listen for WS status changes (instant updates, no polling lag)
-    const unsub = wsManager.onStatusChange((status) => {
-      setConnected(status);
-    });
-
-    // HTTP health check fallback: if WS says disconnected, check if backend
-    // is actually reachable via HTTP — prevents false "offline" during
-    // WS reconnect cycles
-    const healthCheck = setInterval(async () => {
-      if (!wsManager.isConnected) {
-        try {
-          const resp = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000"}/health`,
-            { method: "GET", signal: AbortSignal.timeout(3000) },
-          );
-          if (resp.ok) {
-            setConnected(true);
-            // Also trigger WS reconnect if it's not already trying
-            wsManager.connect();
-          }
-        } catch {
-          setConnected(false);
-        }
-      }
-    }, 5000);
-
-    return () => {
-      unsub();
-      clearInterval(healthCheck);
-    };
+    const check = setInterval(() => {
+      setConnected(wsManager.isConnected);
+    }, 1000);
+    return () => clearInterval(check);
   }, []);
 
   return connected;
